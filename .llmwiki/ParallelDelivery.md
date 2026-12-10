@@ -4,7 +4,7 @@
 > risk, the model per pull request, serial squash merges, deploy after each merge, local
 > cleanup, and `wip/`.
 > Procedure: the `ship-parallel` skill. Related: [[Hooks]] · [[Deployment]] · [[Testing]]
-> Updated: 2026-09-29
+> Updated: 2026-12-10
 
 ## Facts
 
@@ -233,6 +233,32 @@ tokens raw, 93 M weighted; 32.2 h active, 8.8 h waiting on the user.
 - **Time:** `gh pr checks` 24.8 % of tool time, `sleep` 17.2 %; hooks that leave a record
   about 4 min. Since the tag: 1 refusal by `guard-bash.sh` (unknown repository), 0 Stop
   blocks, 25 refusals by the harness's worktree check.
+
+Pruning pass for 1.0.4, measured 2026-12-10 on `origin/master` at `1a162fc`, since the
+1.0.3+4 tag's date (the window starts 09-29 00:00, so the 16 changes of 09-29 merged before
+the tag, #179–#194, count too; the 7 changes from 09-30 on, all but #197 merged 12-10, are a
+second line — the 12-10 ones have not had their 48 h, so rework and CFR are floors):
+
+| Window | Changes | `fix:` | Rework | Deploys | CFR | 1st-run green | Size p50 / p90 / max |
+|---|---|---|---|---|---|---|---|
+| 2026-09-29..12-11 | 24 | 6 (25.0 %) | 12.5 % | 18 | 16.7 % | 95.8 % | 83 / 1540 / 2757 |
+| 2026-09-30..12-11 | 7 | 1 (14.3 %) | 0.0 % | 3 | 0.0 % | 100.0 % | 0 / 438 / 438 |
+
+`wip/` on 2026-12-10: `todo` 2 open (max 74 d), `todo_nr` 82 (median 73 d, max 79 d, 80 older
+than 30 d); 22 closed since 09-29 (4 since 09-30), median age at close 0 d, max 73 d.
+
+Cost, `--since 2026-09-29`: only 2 sessions, both of 2026-12-10 (10 transcripts, 609 model
+calls, 22 MB) — Claude Code keeps transcripts 30 days (`cleanupPeriodDays` unset), so those of
+09-29 to 11-10 are gone. 86.1 M tokens raw, 13.5 M weighted; 5.9 h active, 2.0 h waiting on
+the user.
+- Cache reads 62 %, cache writes 25 %, output 13 %. Main 48 %, `implementer-complex` 41 %,
+  `implementer-simple` 6 %, `shipyard:reviewer` 5 %.
+- **By skill:** `ship-parallel` 46 %, `deploy` 10 %, `claude-in-chrome` 8 %,
+  `release-android` 6 %, `wip-refine` 1 %; 29 % under no skill.
+- **Time:** CI polling loops 21.3 % of tool time, `gh pr checks` 14.8 %, `sleep` 10.4 %;
+  hooks that leave a record about 1 min. In those transcripts: 0 refusals by
+  `guard-bash.sh`, 0 Stop blocks, 10 refusals by the harness's worktree check; 0
+  `code-graph-mcp` calls in 1 002 tool uses.
 
 ## Decisions & History
 
