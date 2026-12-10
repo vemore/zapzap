@@ -1,0 +1,2 @@
+• The app now reaches the server through a new address, protected by Cloudflare.
+• Security and reliability updates.

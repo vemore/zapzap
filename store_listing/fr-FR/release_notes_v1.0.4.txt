@@ -1,0 +1,2 @@
+• L'app se connecte désormais au serveur par une nouvelle adresse, protégée par Cloudflare.
+• Mises à jour de sécurité et de fiabilité.
