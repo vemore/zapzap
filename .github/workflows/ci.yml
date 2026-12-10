@@ -96,7 +96,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Pinned with rust-toolchain.toml in the crate: a newer clippy is a red build.
-      - uses: dtolnay/rust-toolchain@1.92
+      - uses: dtolnay/rust-toolchain@1.94.1
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
@@ -130,7 +130,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Pinned with rust-toolchain.toml in the crate: a newer clippy is a red build.
-      - uses: dtolnay/rust-toolchain@1.92
+      - uses: dtolnay/rust-toolchain@1.94.1
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
@@ -384,7 +384,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - uses: dtolnay/rust-toolchain@1.92
+      - uses: dtolnay/rust-toolchain@1.94.1
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: zapzap-rust

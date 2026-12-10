@@ -27,7 +27,7 @@ Load this file first. Then read only the pages your task touches.
 
 | Page | Summary | Updated |
 |---|---|---|
-| [[Architecture]] | The three code bases (Rust backend in production, Flutter client, native engine), runtime topology, SSE, `data/`, the compose files | 2026-09-29 |
+| [[Architecture]] | The three code bases (Rust backend in production, Flutter client, native engine), runtime topology, SSE, `data/`, the compose files | 2026-12-10 |
 | [[GameRules]] | Where each rule of `GAME_RULES.md` is implemented, the turn time limit included | 2026-09-29 |
 | [[Backend]] | `zapzap-rust/`: layout, AppState, environment, auth and account changes, SSE, bots trigger, turn timer, versioned game-state writes, schema and migrations, `seed`, `reset-password` | 2026-12-10 |
 | [[Api]] | Every route, its auth and failure codes (typed), the zapzap/state/nextRound response contracts | 2026-12-10 |
@@ -42,7 +42,7 @@ Load this file first. Then read only the pages your task touches.
 | [[FlutterHistoryAdmin]] | Flutter history, game details and statistics screens; the admin screen (users, parties, statistics tabs) | 2026-09-29 |
 | [[FlutterI18n]] | Flutter l10n: ten ARB files, the game-terms glossary, the l10n tests, generated code not committed, the "tu" voice | 2026-09-29 |
 | [[FlutterAndroidPwa]] | Flutter Android app (CI APK, release signing, keys, OAuth SHA-1s, manifest, icons) and the PWA image (Dockerfile, nginx, manifest) | 2026-09-29 |
-| [[NativeEngine]] | `native/`: headless engine, DRL training, the two Node scripts that drive it (`train-native.js`, `genetic-optimize-thibot.js`) | 2026-09-27 |
+| [[NativeEngine]] | `native/`: headless engine, DRL training, the two Node scripts that drive it (`train-native.js`, `genetic-optimize-thibot.js`) | 2026-12-10 |
 
 ## Operations and process
 

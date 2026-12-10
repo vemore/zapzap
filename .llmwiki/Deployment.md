@@ -117,7 +117,7 @@ bake` on the root compose file with a GitHub Actions layer cache, `docker compos
 without one, then the container on an empty database until its compose health check
 passes — busybox `wget`, the image has no curl —, then uid 1000, the CA store and the size).
 
-**The image** (since 2026-09-25, feat/backend-image-alpine): builder `rust:1.92-alpine` (in step with
+**The image** (since 2026-09-25, feat/backend-image-alpine): builder `rust:1.94.1-alpine` (in step with
 `rust-toolchain.toml`) with `musl-dev cmake perl make clang linux-headers`, for the two crates
 that compile C, `libsqlite3-sys` (bundled SQLite) and `aws-lc-sys` (rustls' crypto under
 `bedrock`); the binary is static (the build fails on a `NEEDED` entry) and stripped. Runtime

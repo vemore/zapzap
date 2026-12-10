@@ -1,5 +1,5 @@
 # One compiler for the commit hook, CI and the image (Dockerfile's builder tag): a newer
 # clippy brings new lints, and `-D warnings` turns each into a red build.
 [toolchain]
-channel = "1.92"
+channel = "1.94.1"
 components = ["rustfmt", "clippy"]
