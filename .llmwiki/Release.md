@@ -5,7 +5,7 @@
 > The procedure is the `release-android` skill (its §3b, the pruning pass of the process, runs
 > before each build); testing on the phone is `flutter-device-test`.
 > Related: [[FrontendFlutter]] · [[Testing]] · [[Hooks]]
-> Updated: 2026-10-15
+> Updated: 2026-12-10
 
 ## Facts
 
@@ -94,6 +94,7 @@ Both recorded 2026-09-25; the app signing key's SHA-1 corrected 2026-09-27.
 | 1.0.2 (3) | closed (`alpha`) | 2026-09-28 | `1.0.2+3` |
 | 1.0.3 (4) | closed (`alpha`) | 2026-09-29 | `1.0.3+4` |
 | 1.0.3 (4) | production, 100 % (sent for review) | 2026-10-15 | `1.0.3+4` (same) |
+| 1.0.4 (5) | internal; production promoted from it, staged 20 % (in review) | 2026-12-10 | `1.0.4+5` |
 
 ## Decisions & History
 
