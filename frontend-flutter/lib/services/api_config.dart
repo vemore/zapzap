@@ -11,7 +11,7 @@ class ApiConfig {
   const ApiConfig(this.baseUrl);
 
   /// The public production URL, the default outside the web.
-  static const String productionUrl = 'https://zapzap.ombivince.synology.me';
+  static const String productionUrl = 'https://zapzap.vemore.fr.eu.org';
 
   /// The value of `--dart-define=API_BASE_URL`, empty when not given.
   static const String definedBaseUrl = String.fromEnvironment('API_BASE_URL');

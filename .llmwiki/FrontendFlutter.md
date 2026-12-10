@@ -6,7 +6,7 @@
 > Related: [[FlutterAuth]] · [[FlutterRealtime]] · [[FlutterParties]] · [[FlutterGameBoard]] ·
 > [[FlutterGameUi]] · [[FlutterHistoryAdmin]] · [[FlutterI18n]] · [[FlutterAndroidPwa]] ·
 > [[Architecture]] · [[Frontend]] · [[Api]] · [[Deployment]] · [[Testing]]
-> Updated: 2026-09-29
+> Updated: 2026-12-10
 
 ## Facts
 
@@ -104,7 +104,9 @@
 - `baseUrl` is, in order: `--dart-define=API_BASE_URL=<url>`; on the web, the page's
   origin (`Uri.base.origin`) — the PWA is served under `/app/` on the API's own domain, so
   there is no cross-origin request;
-  elsewhere (Android), `https://zapzap.ombivince.synology.me`. Trailing slashes are stripped.
+  elsewhere (Android), `https://zapzap.vemore.fr.eu.org` (`productionUrl`, since 2026-12-10;
+  an APK built before calls `https://zapzap.ombivince.synology.me`, which answers until it
+  is dropped: [[Deployment]] § Behind Cloudflare). Trailing slashes are stripped.
 - `apiUri('/x')` → `<base>/api/x`; `sseUri` → `<base>/suscribeupdate` (the backend's spelling,
   [[Architecture]]).
 - Android talking to a local backend: `--dart-define=API_BASE_URL=http://10.0.2.2:9999`

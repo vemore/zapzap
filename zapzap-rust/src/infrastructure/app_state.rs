@@ -9,7 +9,7 @@ use tokio::sync::RwLock;
 use crate::application::bot::BotRunner;
 use crate::infrastructure::auth::JwtService;
 use crate::infrastructure::bot::llm_memory::LlmBotMemory;
-use crate::infrastructure::client_ip::trusted_proxy_hops_from;
+use crate::infrastructure::client_ip::ProxyHops;
 use crate::infrastructure::cors::AllowedOrigins;
 use crate::infrastructure::database::repositories::{SqlitePartyRepository, SqliteUserRepository};
 use crate::infrastructure::rate_limit::RateLimiter;
@@ -89,9 +89,9 @@ pub struct AppState {
     pub clock: Arc<dyn Clock>,
     /// The limit on guest accounts (`POST /api/auth/guest`), per client address and in all
     pub guest_limiter: Arc<RateLimiter>,
-    /// `TRUSTED_PROXY_HOPS`: the proxies whose `X-Forwarded-For` entries name the client
-    /// (`client_ip`, `zapzap-rust/src/infrastructure/client_ip.rs`)
-    pub trusted_proxy_hops: usize,
+    /// `TRUSTED_PROXY_HOPS` and `TRUSTED_PROXY_HOPS_BY_HOST`: the proxies whose
+    /// `X-Forwarded-For` entries name the client, by `Host` (`client_ip.rs`)
+    pub proxy_hops: ProxyHops,
 }
 
 impl AppState {
@@ -101,6 +101,9 @@ impl AppState {
         // Then the CORS origins, which refuse to start on a malformed entry too
         let allowed_origins = AllowedOrigins::from_env()?;
         allowed_origins.log();
+        // And the proxy hop counts, which refuse a malformed host entry
+        let proxy_hops = ProxyHops::from_env()?;
+        proxy_hops.log();
 
         let db_url = database_url();
 
@@ -217,7 +220,7 @@ impl AppState {
             allowed_origins,
             clock: Arc::new(SystemClock),
             guest_limiter: Arc::new(RateLimiter::guest()),
-            trusted_proxy_hops: trusted_proxy_hops_from(std::env::var("TRUSTED_PROXY_HOPS").ok()),
+            proxy_hops,
         })
     }
 

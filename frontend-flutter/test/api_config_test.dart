@@ -28,7 +28,7 @@ void main() {
         pageUri: page,
       );
       expect(config.baseUrl, ApiConfig.productionUrl);
-      expect(config.baseUrl, 'https://zapzap.ombivince.synology.me');
+      expect(config.baseUrl, 'https://zapzap.vemore.fr.eu.org');
     });
   });
 

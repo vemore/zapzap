@@ -30,10 +30,10 @@ Load this file first. Then read only the pages your task touches.
 | [[Architecture]] | The three code bases (Rust backend in production, Flutter client, native engine), runtime topology, SSE, `data/`, the compose files | 2026-12-10 |
 | [[GameRules]] | Where each rule of `GAME_RULES.md` is implemented, the turn time limit included | 2026-09-29 |
 | [[Backend]] | `zapzap-rust/`: layout, AppState, environment, auth and account changes, SSE, bots trigger, turn timer, versioned game-state writes, schema and migrations, `seed`, `reset-password` | 2026-12-10 |
-| [[Api]] | Every route, its auth and failure codes (typed), the zapzap/state/nextRound response contracts | 2026-09-29 |
+| [[Api]] | Every route, its auth and failure codes (typed), the zapzap/state/nextRound response contracts | 2026-12-10 |
 | [[Bots]] | Bot types and Rust strategies, the LLM bot (Converse or Ollama chat, one JSON answer a turn, its benchmark), parameter files in `data/` | 2026-09-29 |
 | [[Frontend]] | The React client, removed 2026-09-29: what replaced it, its redirected URLs, where its code can still be read | 2026-09-29 |
-| [[FrontendFlutter]] | `frontend-flutter/`, the Flutter client (Android + PWA under `/app/`) hub: status, stack, lib layout, ApiConfig, API layer, theme, wide screens, build and tests | 2026-09-29 |
+| [[FrontendFlutter]] | `frontend-flutter/`, the Flutter client (Android + PWA under `/app/`) hub: status, stack, lib layout, ApiConfig, API layer, theme, wide screens, build and tests | 2026-12-10 |
 | [[FlutterAuth]] | Flutter session and token storage, login and register screens, routing guard, Google sign-in (web + Android OAuth client) | 2026-09-29 |
 | [[FlutterRealtime]] | Flutter real-time channel (SSE): parser, two transports, reconnecting `SseClient`, `SseProvider` following the session, presence | 2026-09-29 |
 | [[FlutterParties]] | Flutter parties list, create-party, lobby and its bots, back navigation, the app-bar menu (rules, sign-out), the account page (username, password, deletion) | 2026-09-29 |
@@ -48,7 +48,7 @@ Load this file first. Then read only the pages your task touches.
 
 | Page | Summary | Updated |
 |---|---|---|
-| [[Deployment]] | The NAS deploy directory (no clone), the LAN registry, Compose v2, the three containers, the old React URLs' redirects, DSM's `X-Forwarded-For` header, `scripts/deploy_nas.sh`, `--rollback <sha>` | 2026-09-29 |
+| [[Deployment]] | The NAS deploy directory (no clone), the registry, Compose v2, the three containers, Cloudflare in front, DSM's `X-Forwarded-For` header, `scripts/deploy_nas.sh`, `--rollback <sha>` | 2026-12-10 |
 | [[Testing]] | Each suite, what CI runs and skips, the `scope` job, the Flutter end-to-end procedure | 2026-12-10 |
 | [[Hooks]] | What Claude Code refuses mechanically, the commit gates, what is not covered | 2026-09-29 |
 | [[ParallelDelivery]] | `master` protection, worktrees, shared browser, scratch directory and `gh` pitfalls, lanes A–D, size count, model routing, merged-not-deployed, cleanup, `wip/`, metrics | 2026-09-29 |

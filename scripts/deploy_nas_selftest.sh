@@ -204,7 +204,8 @@ run() {  # [NAME=value ...] [-- script arguments]
     : > "$LOG"
     : > "$BINS"
     out=$(cd "$REPO" && env -u REGISTRY -u NAS_SSH -u NAS_DEPLOY_DIR -u PUBLIC_URL \
-        -u VITE_GOOGLE_OAUTH_CLIENT_ID PATH="$TOOLS:$RUNPATH" DEPLOY_DATA_UID="$(id -u)" \
+        -u VITE_GOOGLE_OAUTH_CLIENT_ID -u ALLOWED_ORIGINS -u TRUSTED_PROXY_HOPS \
+        -u TRUSTED_PROXY_HOPS_BY_HOST PATH="$TOOLS:$RUNPATH" DEPLOY_DATA_UID="$(id -u)" \
         "${vars[@]}" scripts/deploy_nas.sh "${args[@]}" 2>&1)
     local rc=$?
     cat "$BINS" >> "$ALLBINS"
@@ -391,6 +392,34 @@ deploy; rc=$?
 report "a deploy directory without .env is refused" 1 "$rc"
 report "before anything is built"               0 "$(builds)"
 mv "$NAS/.env.away" "$NAS/.env"
+# The variables whose value is the compose file's default: a .env line, or the NAS shell's
+# environment, is refused before anything is built, naming the variable, never its value.
+cp "$NAS/.env" "$NAS/.env.keep"
+for line in "ALLOWED_ORIGINS=https://value-not-printed.example" "TRUSTED_PROXY_HOPS=7-not-printed" \
+            "  export TRUSTED_PROXY_HOPS_BY_HOST = value-not-printed=9" \
+            "ALLOWED_ORIGINS: https://yaml-style-not-printed.example"; do
+    key=$(printf '%s' "$line" | sed -E 's/^[[:space:]]*(export[[:space:]]+)?([A-Z_]+).*/\2/')
+    echo "$line" >> "$NAS/.env"
+    deploy; rc=$?
+    report "a .env that sets $key is refused" 1 "$rc"
+    has "naming $key in .env"                   "$key (.env)"
+    hasnt "never printing its value"            "not-printed"
+    report "before anything is built"           0 "$(builds)"
+    rollback "$THIRD"; rc=$?
+    report "a rollback with it is refused too"  1 "$rc"
+    has "for the same reason"                   "$key (.env)"
+    report "having stopped nothing"             "" "$(steps)"
+    report "and left no candidate compose file" "" "$(ls "$NAS" | grep -E '^compose\.yaml\.(next|rendered)$')"
+    cp "$NAS/.env.keep" "$NAS/.env"
+done
+deploy TRUSTED_PROXY_HOPS=3; rc=$?
+report "the variable in the NAS shell's environment is refused" 1 "$rc"
+has "naming where it comes from"                "TRUSTED_PROXY_HOPS (the NAS shell's environment)"
+echo "# ALLOWED_ORIGINS=commented out" >> "$NAS/.env"
+echo "MY_ALLOWED_ORIGINS=another variable" >> "$NAS/.env"
+deploy; rc=$?
+report "a comment or another variable that ends with the name is not refused" 0 "$rc"
+mv "$NAS/.env.keep" "$NAS/.env"
 mv "$NAS/data/zapzap.db" "$NAS/data/zapzap.db.away"
 deploy; rc=$?
 report "a deploy directory without the database is refused" 1 "$rc"

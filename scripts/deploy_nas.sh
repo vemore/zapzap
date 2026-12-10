@@ -66,6 +66,10 @@ IMAGES="backend:zapzap-backend:zapzap-rust frontend-flutter:zapzap-frontend-flut
 # can restore the exact compose file a tag ran with.
 KEEP_COMPOSES=10
 
+# The backend variables whose value is docker-compose.prod.yml's default and nothing else:
+# the NAS's .env (or its shell) must not set them (remote_preflight).
+COMPOSE_OWNED_VARS="ALLOWED_ORIGINS TRUSTED_PROXY_HOPS TRUSTED_PROXY_HOPS_BY_HOST"
+
 # The uid the backend image runs as (zapzap-rust/Dockerfile). DEPLOY_DATA_UID exists for
 # the self-test only, whose sandbox files belong to whoever runs it.
 DATA_UID="${DEPLOY_DATA_UID:-1000}"
@@ -149,6 +153,24 @@ remote_preflight() {
     [ -f .env ] || die "✗ REFUSING TO DEPLOY: $PWD/.env is missing." \
         "  It holds the production secrets (JWT_SECRET, Google, AWS) and is placed there by" \
         "  hand, never by this script: .claude/skills/deploy/SKILL.md, first deploy."
+    # The CORS origins and the proxy hop counts are defaults of docker-compose.prod.yml,
+    # tested there (zapzap-rust/tests/prod_compose_tests.rs); a .env line or a variable of
+    # this shell would replace them unseen — the guest rate limit's key, or which sites may
+    # read the API. Refused, not warned: a warning scrolls past a deploy's output, and
+    # nothing has been built yet. The names only: .env holds secrets.
+    local key overridden=""
+    for key in $COMPOSE_OWNED_VARS; do
+        # `KEY=value`, `export KEY=value`, and the YAML-style `KEY: value` Compose also reads
+        if grep -qE "^[[:space:]]*(export[[:space:]]+)?$key[[:space:]]*[=:]" .env; then
+            overridden="$overridden $key (.env)"
+        elif [ -n "${!key+set}" ]; then
+            overridden="$overridden $key (the NAS shell's environment)"
+        fi
+    done
+    [ -z "$overridden" ] || die "✗ REFUSING TO DEPLOY: set outside docker-compose.prod.yml:$overridden." \
+        "  Its default there is what production must run (.llmwiki/Deployment.md § Behind" \
+        "  Cloudflare). Remove the line from $PWD/.env (or unset the variable), or change the" \
+        "  default in docker-compose.prod.yml in a pull request. Nothing was pulled or stopped."
     [ -f data/zapzap.db ] || die "✗ REFUSING TO DEPLOY: $PWD/data/zapzap.db is missing." \
         "  The backend would start on an empty database, which reads as every account lost." \
         "  Copy the production database there first (.claude/skills/deploy/SKILL.md)."
@@ -196,16 +218,19 @@ remote() {  # mode, deploy dir, [tag]
     export COMPOSE_PROJECT_NAME=zapzap
     cd "$dir" 2>/dev/null || die "✗ REFUSING TO DEPLOY: no deploy directory $dir on the NAS."
 
+    # Whatever happens next, the candidate files never outlive a deploy or a rollback, a
+    # refusal of the preflight included: compose.yaml stays what runs until the new file is
+    # swapped in, after a successful `down`. Not for `check`, which runs before the candidate
+    # is sent. (Expanded now: the function's locals are gone when the trap runs.)
+    if [ "$mode" != check ]; then
+        # shellcheck disable=SC2064
+        trap "rm -f '$PWD/compose.yaml.next' '$PWD/compose.yaml.rendered'" EXIT
+    fi
     remote_preflight
     if [ "$mode" = check ]; then
         echo "✓ NAS ready: $dir has .env and data/zapzap.db, owned by uid $DATA_UID"
         return 0
     fi
-    # Whatever happens next, the candidate files never outlive this run: compose.yaml stays
-    # what runs until the new file is swapped in, after a successful `down`.
-    # (Expanded now: the function's locals are gone when the trap runs.)
-    # shellcheck disable=SC2064
-    trap "rm -f '$PWD/compose.yaml.next' '$PWD/compose.yaml.rendered'" EXIT
 
     # A rollback restores the compose file the tag ran with — its environment and health
     # checks, not only its images. Kept by every deploy; failing that, rendered from git by
@@ -478,7 +503,7 @@ if [ "$mode" != build-only ]; then
     [[ "$NAS_SSH" =~ ^[A-Za-z0-9._@-]+$ ]] || die "✗ NAS_SSH must be user@host or an ssh alias, got: $NAS_SSH"
     [[ "$NAS_DEPLOY_DIR" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "✗ NAS_DEPLOY_DIR must be an absolute path, got: $NAS_DEPLOY_DIR"
 fi
-PUBLIC_URL="${PUBLIC_URL:-https://zapzap.ombivince.synology.me}"
+PUBLIC_URL="${PUBLIC_URL:-https://zapzap.vemore.fr.eu.org}"
 
 # Runs this file on the NAS: copied whole to a temporary file first, so nothing the remote
 # side starts can read the rest of the script from stdin.

@@ -231,7 +231,7 @@ After **each** merge, so a regression points at one pull request:
 | `zapzap-rust/`, `frontend-flutter/`, `nginx/`, `docker-compose.prod.yml` | `deploy` skill (`scripts/deploy_nas.sh`, run from the main checkout on the merged `master`) — production runs the Rust backend (`.llmwiki/Deployment.md`) |
 | `native/`, `data/` (the Rust backend reads none of its tracked files), root `package*.json`, `docker-compose.yml` (local and CI only), docs, `.claude/`, `.github/`, `scripts/` | nothing to deploy |
 
-Then smoke-test production: `https://zapzap.ombivince.synology.me/api/health`, `/` redirects
+Then smoke-test production: `https://zapzap.vemore.fr.eu.org/api/health`, `/` redirects
 to `/app/` and the PWA loads, and the path the pull request changed, driven for real (Playwright). Record it.
 
 **When the deploy cannot run** — §1.5 said so, or the `deploy` skill cannot reach the NAS or

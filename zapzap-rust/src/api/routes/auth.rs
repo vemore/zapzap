@@ -400,11 +400,8 @@ async fn guest_handler(
     peer: Option<ConnectInfo<SocketAddr>>,
     headers: HeaderMap,
 ) -> Result<(StatusCode, Json<GuestResponse>), (StatusCode, Json<ErrorResponse>)> {
-    let client = client_ip(
-        &headers,
-        peer.map(|ConnectInfo(addr)| addr),
-        state.trusted_proxy_hops,
-    );
+    let hops = state.proxy_hops.for_request(&headers);
+    let client = client_ip(&headers, peer.map(|ConnectInfo(addr)| addr), hops);
     if !state.guest_limiter.try_acquire(&client.key) {
         tracing::warn!("Guest account refused to {}: rate limited", client.key);
         return Err((
@@ -420,15 +417,21 @@ async fn guest_handler(
     let use_case = CreateGuest::new(state.user_repo.clone(), state.jwt_service.clone());
     match use_case.execute().await {
         Ok(guest) => {
-            // The key and the entries of X-Forwarded-For tell, after a deploy, whether the
-            // hop count names the client (`TRUSTED_PROXY_HOPS`): fewer entries than hops
-            // mean the key is the peer's. Never the password
+            // The key, the entries of X-Forwarded-For and the hops its host was given tell,
+            // after a deploy, whether the hop count names the client (`TRUSTED_PROXY_HOPS`,
+            // `_BY_HOST`): fewer entries than hops mean the key is the peer's. Never the
+            // password
             tracing::info!(
-                "Guest account created: {} ({}) for {} ({} X-Forwarded-For entries)",
+                "Guest account created: {} ({}) for {} ({} X-Forwarded-For entries, {} hops for host {})",
                 guest.user.username,
                 guest.user.id,
                 client.key,
-                client.forwarded_entries
+                client.forwarded_entries,
+                hops,
+                headers
+                    .get(axum::http::header::HOST)
+                    .and_then(|v| v.to_str().ok())
+                    .unwrap_or("-")
             );
             Ok((
                 StatusCode::CREATED,

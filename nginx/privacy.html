@@ -56,18 +56,18 @@ hr { border: 0; border-top: 1px solid var(--rule); margin: 2rem 0; }
 <main>
 <h1 id="zapzap--politique-de-confidentialité--privacy-policy">ZapZap —
 Politique de confidentialité / Privacy Policy</h1>
-<p><strong>Last Updated / Dernière mise à jour :</strong> 2026-09-29</p>
+<p><strong>Last Updated / Dernière mise à jour :</strong> 2026-12-10</p>
 <p>This page is served at <a
-href="https://zapzap.ombivince.synology.me/privacy">https://zapzap.ombivince.synology.me/privacy</a>.
+href="https://zapzap.vemore.fr.eu.org/privacy">https://zapzap.vemore.fr.eu.org/privacy</a>.
 It is written in French first, then in English; both say the same
 thing.</p>
 <hr />
 <h2 id="français">Français</h2>
 <p>ZapZap est un jeu de cartes multijoueur : l'application Android et
 l'application web (<a
-href="https://zapzap.ombivince.synology.me/app/">https://zapzap.ombivince.synology.me/app/</a>,
+href="https://zapzap.vemore.fr.eu.org/app/">https://zapzap.vemore.fr.eu.org/app/</a>,
 où mène aussi <a
-href="https://zapzap.ombivince.synology.me/">https://zapzap.ombivince.synology.me/</a>).
+href="https://zapzap.vemore.fr.eu.org/">https://zapzap.vemore.fr.eu.org/</a>).
 Elles parlent toutes deux au même serveur, exploité par le développeur
 de ZapZap.</p>
 <h3 id="ce-que-zapzap-enregistre">Ce que ZapZap enregistre</h3>
@@ -111,16 +111,33 @@ les autres, afficher ton historique, tes statistiques et le classement,
 et garder le service en état de marche.</p>
 <h3 id="ce-que-zapzap-ne-fait-pas">Ce que ZapZap ne fait pas</h3>
 <ul>
-<li>Aucune vente, aucun partage de tes données avec qui que ce
-soit.</li>
+<li>Aucune vente de tes données, et aucun partage au-delà des tiers
+ci-dessous, chacun pour ce qui y est dit.</li>
 <li>Aucune publicité, aucun outil de mesure d'audience ou de suivi,
 aucun rapport de plantage envoyé à un tiers.</li>
-<li>Les seuls tiers impliqués : <strong>Google</strong>, quand tu
-choisis de te connecter avec Google (sa propre politique de
-confidentialité s'applique alors) ; et, quand les bots « LLM » sont
-activés sur le serveur, la situation de jeu d'une partie contre un tel
-bot (cartes, scores — ni pseudo ni compte) peut être envoyée à un modèle
-d'IA hébergé (AWS Bedrock) pour choisir le coup du bot.</li>
+<li>Les seuls tiers impliqués :
+<ul>
+<li><strong>Cloudflare</strong>, qui achemine les connexions passant par
+<a
+href="https://zapzap.vemore.fr.eu.org/">https://zapzap.vemore.fr.eu.org/</a>
+— l'application web et les versions récentes de l'application Android —
+et protège le serveur. Il déchiffre ces connexions (TLS) avant de les
+chiffrer à nouveau vers le serveur, et traite donc au passage le contenu
+de leurs requêtes : ton adresse IP, tes identifiants de connexion (mot
+de passe ou jeton de session) et tes données de jeu. Cloudflare est une
+entreprise américaine et peut traiter ces données hors de l'Union
+européenne, sous les garanties que le RGPD prévoit pour ces transferts
+(clauses contractuelles types, Data Privacy Framework UE–États-Unis) ;
+sa propre politique de confidentialité s'applique à ce qu'il en garde.
+Les anciennes versions de l'application Android parlent encore au
+serveur directement, sans passer par Cloudflare.</li>
+<li><strong>Google</strong>, quand tu choisis de te connecter avec
+Google (sa propre politique de confidentialité s'applique alors).</li>
+<li><strong>AWS Bedrock</strong>, quand les bots « LLM » sont activés
+sur le serveur : la situation de jeu d'une partie contre un tel bot
+(cartes, scores — ni pseudo ni compte) peut être envoyée à ce modèle
+d'IA hébergé pour choisir le coup du bot.</li>
+</ul></li>
 </ul>
 <p>Ce que les autres joueurs voient de toi : ton pseudo, ta présence en
 ligne, tes parties et tes résultats (historique, classement).</p>
@@ -137,7 +154,7 @@ haut à droite → <strong>Mon compte</strong> → <strong>Supprimer mon
 compte</strong>, puis confirme avec ton mot de passe (ou avec Google
 pour un compte Google).</li>
 <li><strong>Depuis le web, sans installer l'application</strong> : <a
-href="https://zapzap.ombivince.synology.me/account/delete">https://zapzap.ombivince.synology.me/account/delete</a>
+href="https://zapzap.vemore.fr.eu.org/account/delete">https://zapzap.vemore.fr.eu.org/account/delete</a>
 ouvre la page <strong>Mon compte</strong> de l'application web —
 connecte-toi, puis <strong>Supprimer mon compte</strong> et
 confirme.</li>
@@ -156,9 +173,9 @@ href="mailto:scribio.ai@gmail.com">scribio.ai@gmail.com</a>.</p>
 <h2 id="english">English</h2>
 <p>ZapZap is a multiplayer card game: the Android app and the web app
 (<a
-href="https://zapzap.ombivince.synology.me/app/">https://zapzap.ombivince.synology.me/app/</a>,
+href="https://zapzap.vemore.fr.eu.org/app/">https://zapzap.vemore.fr.eu.org/app/</a>,
 where <a
-href="https://zapzap.ombivince.synology.me/">https://zapzap.ombivince.synology.me/</a>
+href="https://zapzap.vemore.fr.eu.org/">https://zapzap.vemore.fr.eu.org/</a>
 also leads). Both talk to the same server, run by ZapZap's
 developer.</p>
 <h3 id="what-zapzap-stores">What ZapZap stores</h3>
@@ -198,14 +215,32 @@ your history, your statistics and the leaderboard, and keep the service
 working.</p>
 <h3 id="what-zapzap-does-not-do">What ZapZap does not do</h3>
 <ul>
-<li>No sale and no sharing of your data with anyone.</li>
+<li>No sale of your data, and no sharing beyond the third parties below,
+each for what is said there.</li>
 <li>No advertising, no analytics or tracking tool, no crash reports sent
 to a third party.</li>
-<li>The only third parties involved: <strong>Google</strong>, when you
-choose to sign in with Google (its own privacy policy then applies);
-and, when "LLM" bots are enabled on the server, the game situation of a
-game against such a bot (cards, scores — no username, no account) may be
-sent to a hosted AI model (AWS Bedrock) to choose the bot's move.</li>
+<li>The only third parties involved:
+<ul>
+<li><strong>Cloudflare</strong>, which routes the connections that go
+through <a
+href="https://zapzap.vemore.fr.eu.org/">https://zapzap.vemore.fr.eu.org/</a>
+— the web app and recent versions of the Android app — and protects the
+server. It decrypts those connections (TLS) before encrypting them again
+towards the server, and so processes the content of their requests in
+transit: your IP address, your sign-in credentials (password or session
+token) and your game data. Cloudflare is a US company and may process
+this data outside the European Union, under the safeguards the GDPR
+provides for such transfers (standard contractual clauses, the EU–US
+Data Privacy Framework); its own privacy policy applies to what it keeps
+of it. Older versions of the Android app still talk to the server
+directly, without going through Cloudflare.</li>
+<li><strong>Google</strong>, when you choose to sign in with Google (its
+own privacy policy then applies).</li>
+<li><strong>AWS Bedrock</strong>, when "LLM" bots are enabled on the
+server: the game situation of a game against such a bot (cards, scores —
+no username, no account) may be sent to this hosted AI model to choose
+the bot's move.</li>
+</ul></li>
 </ul>
 <p>What other players see of you: your username, whether you are online,
 your games and your results (history, leaderboard).</p>
@@ -221,7 +256,7 @@ right → <strong>My account</strong> → <strong>Delete my
 account</strong>, then confirm with your password (or with Google for a
 Google account).</li>
 <li><strong>From the web, without installing the app</strong>: <a
-href="https://zapzap.ombivince.synology.me/account/delete">https://zapzap.ombivince.synology.me/account/delete</a>
+href="https://zapzap.vemore.fr.eu.org/account/delete">https://zapzap.vemore.fr.eu.org/account/delete</a>
 opens the web app's <strong>My account</strong> page — sign in, then
 <strong>Delete my account</strong> and confirm.</li>
 <li><strong>By e-mail</strong>: write to <a
