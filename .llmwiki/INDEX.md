@@ -48,11 +48,13 @@ Load this file first. Then read only the pages your task touches.
 
 | Page | Summary | Updated |
 |---|---|---|
-| [[Deployment]] | The NAS deploy directory (no clone), the registry, Compose v2, the three containers, Cloudflare in front, DSM's `X-Forwarded-For` header, `scripts/deploy_nas.sh`, `--rollback <sha>` | 2026-12-10 |
+| [[Deployment]] | The NAS deploy directory (no clone), the registry, the three containers, the PWA and privacy paths, `scripts/deploy_nas.sh`, `--rollback <sha>` | 2026-12-10 |
+| [[DeployScript]] | What `scripts/deploy_nas.sh` assumes of the NAS: which Compose it calls, which services are essential | 2026-12-10 |
+| [[Edge]] | Cloudflare, Web Station, the Synology relay (`deploy/synology-relay/`), the client address and its check | 2026-12-10 |
 | [[Testing]] | Each suite, what CI runs and skips, the `scope` job, the Flutter end-to-end procedure | 2026-12-10 |
-| [[Hooks]] | What Claude Code refuses mechanically, the commit gates, what is not covered | 2026-09-29 |
-| [[ParallelDelivery]] | `master` protection, worktrees, shared browser, scratch directory and `gh` pitfalls, lanes A–D, size count, model routing, merged-not-deployed, cleanup, `wip/`, metrics | 2026-09-29 |
-| [[Release]] | Google Play: package `com.zapzap.app`, the keys' fingerprints, `scripts/verify_aab.sh` and `scripts/play_publish.py` (androidpublisher v3, from this machine only), the service account, versions shipped | 2026-09-29 |
+| [[Hooks]] | What Claude Code refuses mechanically, the commit gates, what is not covered | 2026-12-10 |
+| [[ParallelDelivery]] | `master` protection, worktrees, shared browser, scratch directory and `gh` pitfalls, lanes A–D, size count, model routing, merged-not-deployed, cleanup, `wip/`, metrics | 2026-12-10 |
+| [[Release]] | Google Play: package `com.zapzap.app`, the keys' fingerprints, `scripts/verify_aab.sh` and `scripts/play_publish.py` (androidpublisher v3, from this machine only), the service account, versions shipped | 2026-10-15 |
 | [[AgentEvals]] | `evals/`: replaying past tasks with `claude -p` in throwaway worktrees, deterministic checks, the self-test, how to run a case for real and its cost | 2026-09-29 |
 | [[Documentation]] | Which documents a change implicates; the wiki lint (`scripts/wiki_lint.sh`); the `CLAUDE.md` budget | 2026-09-27 |
 | [[KnownLimits]] | What is deliberately left out of the gates, and why | 2026-09-25 |

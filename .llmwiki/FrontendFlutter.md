@@ -106,7 +106,7 @@
   there is no cross-origin request;
   elsewhere (Android), `https://zapzap.vemore.fr.eu.org` (`productionUrl`, since 2026-12-10;
   an APK built before calls `https://zapzap.ombivince.synology.me`, which answers until it
-  is dropped: [[Deployment]] § Behind Cloudflare). Trailing slashes are stripped.
+  is dropped: [[Edge]]). Trailing slashes are stripped.
 - `apiUri('/x')` → `<base>/api/x`; `sseUri` → `<base>/suscribeupdate` (the backend's spelling,
   [[Architecture]]).
 - Android talking to a local backend: `--dart-define=API_BASE_URL=http://10.0.2.2:9999`
