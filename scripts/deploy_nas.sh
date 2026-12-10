@@ -478,7 +478,7 @@ if [ "$mode" != build-only ]; then
     [[ "$NAS_SSH" =~ ^[A-Za-z0-9._@-]+$ ]] || die "✗ NAS_SSH must be user@host or an ssh alias, got: $NAS_SSH"
     [[ "$NAS_DEPLOY_DIR" =~ ^/[A-Za-z0-9._/-]+$ ]] || die "✗ NAS_DEPLOY_DIR must be an absolute path, got: $NAS_DEPLOY_DIR"
 fi
-PUBLIC_URL="${PUBLIC_URL:-https://zapzap.ombivince.synology.me}"
+PUBLIC_URL="${PUBLIC_URL:-https://zapzap.vemore.fr.eu.org}"
 
 # Runs this file on the NAS: copied whole to a temporary file first, so nothing the remote
 # side starts can read the rest of the script from stdin.

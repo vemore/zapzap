@@ -2,7 +2,7 @@
 
 > Scope: every test suite in the repo, how to run it, its current state, and what CI (`.github/workflows/ci.yml`) runs, skips and why — including the `scope` job.
 > Related: [[Backend]] · [[NativeEngine]] · [[FrontendFlutter]] · [[Architecture]]
-> Updated: 2026-09-29
+> Updated: 2026-12-10
 
 ## Facts
 
@@ -13,6 +13,7 @@
 | Rust backend API tests (`zapzap-rust/tests/api_tests.rs`, 98 tests on 2026-09-25) | `cargo test --test api_tests` | green | yes |
 | Rust backend schema tests (`zapzap-rust/tests/schema_tests.rs`, 5 tests on 2026-09-27) | `cargo test --test schema_tests` | green | yes |
 | Rust backend rules and bots tests (`zapzap-rust/tests/rules_and_bots_tests.rs`, 27 tests on 2026-09-29: eliminated starter, starter wrap, tied lowest hands, repeated card, hand size with 8 players, concurrent bot triggers, a trigger during a manual loop, one strategy per bot, concurrent game-state writes, a bot's pause after a lost race, a use case's writes in one transaction) | `cargo test --test rules_and_bots_tests` | green | yes |
+| Rust backend production compose tests (`zapzap-rust/tests/prod_compose_tests.rs`, 2 tests on 2026-12-10: the `TRUSTED_PROXY_HOPS` and `ALLOWED_ORIGINS` defaults of `docker-compose.prod.yml`, read through the backend's own parsers; [[Deployment]] § Behind Cloudflare) | `cargo test --test prod_compose_tests` | green | yes |
 | Rust backend turn timer tests (`zapzap-rust/tests/turn_timer_tests.rs`, 17 tests on 2026-09-28: the turn time limit, ejection, `playerReplaced`, the loss, the ejected players' ranking, one human runs no clock, the deadline in the state, the ejection's compare-and-swap, a restart's downtime, the last human's party; a `ManualClock`, no waiting) | `cargo test --test turn_timer_tests` | green | yes |
 | Native engine (`native/src`, 98 `#[test]`) | `cd native && cargo test` | green (2026-09-23) | yes, nothing skipped |
 | Native clippy | `cargo clippy --all-targets -- -D warnings` | clean (2026-09-23) | yes |
@@ -146,7 +147,7 @@
 | `scripts/verify_aab.sh`, `scripts/play_publish.py` and their `test_*.py` | hooks |
 | `scripts/delivery_metrics.sh`, `scripts/agent_metrics.py`, their self-test and tests | hooks |
 | `scripts/arb_keys.py`, `scripts/test_arb_keys.py` | hooks |
-| `docker-compose.prod.yml` | image, hooks |
+| `docker-compose.prod.yml` | rust (`tests/prod_compose_tests.rs` reads the backend's environment in it), image, hooks |
 | `scripts/pwa_image_smoke.sh`, `scripts/backend_image_smoke.sh`, `scripts/proxy_redirects_smoke.sh` | image |
 | `scripts/flutter_e2e.sh` | e2e |
 | `store_listing/*` (the Play Store listing), `scripts/generate_store_graphics.py`, `scripts/capture_store_screenshots.{sh,js}`, `scripts/compose_store_screenshots.py` | flutter (`frontend-flutter/test/store_listing_test.dart` checks the listing against Play's limits; the generators run by hand, `store_listing/README.md`) |

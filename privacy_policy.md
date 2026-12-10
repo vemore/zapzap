@@ -1,8 +1,8 @@
 # ZapZap — Politique de confidentialité / Privacy Policy
 
-**Last Updated / Dernière mise à jour :** 2026-09-29
+**Last Updated / Dernière mise à jour :** 2026-12-10
 
-This page is served at <https://zapzap.ombivince.synology.me/privacy>. It is written in
+This page is served at <https://zapzap.vemore.fr.eu.org/privacy>. It is written in
 French first, then in English; both say the same thing.
 
 ---
@@ -10,8 +10,8 @@ French first, then in English; both say the same thing.
 ## Français
 
 ZapZap est un jeu de cartes multijoueur : l'application Android et l'application web
-(<https://zapzap.ombivince.synology.me/app/>, où mène aussi
-<https://zapzap.ombivince.synology.me/>). Elles parlent toutes deux au même serveur,
+(<https://zapzap.vemore.fr.eu.org/app/>, où mène aussi
+<https://zapzap.vemore.fr.eu.org/>). Elles parlent toutes deux au même serveur,
 exploité par le développeur de ZapZap.
 
 ### Ce que ZapZap enregistre
@@ -51,8 +51,11 @@ ton historique, tes statistiques et le classement, et garder le service en état
 - Aucune vente, aucun partage de tes données avec qui que ce soit.
 - Aucune publicité, aucun outil de mesure d'audience ou de suivi, aucun rapport de plantage
   envoyé à un tiers.
-- Les seuls tiers impliqués : **Google**, quand tu choisis de te connecter avec Google (sa
-  propre politique de confidentialité s'applique alors) ; et, quand les bots « LLM » sont
+- Les seuls tiers impliqués : **Cloudflare**, qui achemine les connexions au serveur (il
+  en cache l'adresse et le protège) et voit donc passer chaque requête, ton adresse IP
+  comprise (sa propre politique de confidentialité s'applique à ce qu'il en garde) ;
+  **Google**, quand tu choisis de te connecter avec Google (sa propre politique de
+  confidentialité s'applique alors) ; et, quand les bots « LLM » sont
   activés sur le serveur, la situation de jeu d'une partie contre un tel bot (cartes,
   scores — ni pseudo ni compte) peut être envoyée à un modèle d'IA hébergé (AWS Bedrock)
   pour choisir le coup du bot.
@@ -73,7 +76,7 @@ nom « Joueur supprimé », sans lien avec toi.
   **Supprimer mon compte**, puis confirme avec ton mot de passe (ou avec Google pour un
   compte Google).
 - **Depuis le web, sans installer l'application** :
-  <https://zapzap.ombivince.synology.me/account/delete> ouvre la page **Mon compte** de
+  <https://zapzap.vemore.fr.eu.org/account/delete> ouvre la page **Mon compte** de
   l'application web — connecte-toi, puis **Supprimer mon compte** et confirme.
 - **Par e-mail** : écris à <scribio.ai@gmail.com> depuis l'adresse de ton compte Google, ou
   en donnant ton pseudo, et ton compte sera supprimé de la même façon.
@@ -89,8 +92,8 @@ Pour toute question ou demande sur tes données : <scribio.ai@gmail.com>.
 ## English
 
 ZapZap is a multiplayer card game: the Android app and the web app
-(<https://zapzap.ombivince.synology.me/app/>, where
-<https://zapzap.ombivince.synology.me/> also leads). Both talk to the same server, run by
+(<https://zapzap.vemore.fr.eu.org/app/>, where
+<https://zapzap.vemore.fr.eu.org/> also leads). Both talk to the same server, run by
 ZapZap's developer.
 
 ### What ZapZap stores
@@ -127,7 +130,10 @@ statistics and the leaderboard, and keep the service working.
 
 - No sale and no sharing of your data with anyone.
 - No advertising, no analytics or tracking tool, no crash reports sent to a third party.
-- The only third parties involved: **Google**, when you choose to sign in with Google (its
+- The only third parties involved: **Cloudflare**, which carries the connections to the
+  server (it hides the server's address and protects it) and so sees each request pass,
+  your IP address included (its own privacy policy applies to what it keeps of them);
+  **Google**, when you choose to sign in with Google (its
   own privacy policy then applies); and, when "LLM" bots are enabled on the server, the game
   situation of a game against such a bot (cards, scores — no username, no account) may be
   sent to a hosted AI model (AWS Bedrock) to choose the bot's move.
@@ -146,7 +152,7 @@ in the other players' history under the name "Deleted player", with no link to y
 - **In the app** (Android or web): the ⋮ menu at the top right → **My account** → **Delete
   my account**, then confirm with your password (or with Google for a Google account).
 - **From the web, without installing the app**:
-  <https://zapzap.ombivince.synology.me/account/delete> opens the web app's **My account**
+  <https://zapzap.vemore.fr.eu.org/account/delete> opens the web app's **My account**
   page — sign in, then **Delete my account** and confirm.
 - **By e-mail**: write to <scribio.ai@gmail.com> from your Google account's address, or
   giving your username, and your account will be deleted the same way.

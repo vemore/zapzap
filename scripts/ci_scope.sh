@@ -61,8 +61,9 @@ while IFS= read -r path; do
         nginx/*) image=true ;;
 
         # The production compose file: the image job checks it parses and requires
-        # JWT_SECRET, the hooks job's deploy self-test reads its services and images.
-        docker-compose.prod.yml) image=true; hooks=true ;;
+        # JWT_SECRET, the hooks job's deploy self-test reads its services and images, and
+        # the rust job reads the backend's environment in it (tests/prod_compose_tests.rs).
+        docker-compose.prod.yml) rust=true; image=true; hooks=true ;;
 
         # The Claude Code hooks and the scripts the hooks job exercises: hooks_selftest.sh
         # (and generate_keystore.sh, which it runs with a stub keytool), and

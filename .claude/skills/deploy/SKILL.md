@@ -148,21 +148,26 @@ never contacts the NAS.
 ## 3. Verify
 
 ```bash
+curl -fsS https://zapzap.vemore.fr.eu.org/api/health
+# Through Cloudflare's proxy, not straight to the NAS (.llmwiki/Deployment.md § Behind Cloudflare).
+curl -fsSI https://zapzap.vemore.fr.eu.org/api/health | grep -i -E '^(server: cloudflare|cf-ray:)'
+# The old domain, until it is dropped: installed APKs from before 2026-12-10 still call it.
 curl -fsS https://zapzap.ombivince.synology.me/api/health
 # The removed React client's URLs: relative redirects to the PWA (`/` a 302, the rest 301), query kept.
-curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://zapzap.ombivince.synology.me/
-curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' 'https://zapzap.ombivince.synology.me/party/abc?x=1'
-curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://zapzap.ombivince.synology.me/account/delete
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://zapzap.vemore.fr.eu.org/
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' 'https://zapzap.vemore.fr.eu.org/party/abc?x=1'
+curl -sS -o /dev/null -w '%{http_code} %{redirect_url}\n' https://zapzap.vemore.fr.eu.org/account/delete
 # The Flutter PWA: the page, a deep link (the SPA fallback), and the manifest.
-curl -fsS https://zapzap.ombivince.synology.me/app/ | grep -o '<base href="/app/">'
-curl -fsS -o /dev/null -w '%{http_code}\n' https://zapzap.ombivince.synology.me/app/parties
-curl -fsS https://zapzap.ombivince.synology.me/app/manifest.json | head -6
+curl -fsS https://zapzap.vemore.fr.eu.org/app/ | grep -o '<base href="/app/">'
+curl -fsS -o /dev/null -w '%{http_code}\n' https://zapzap.vemore.fr.eu.org/app/parties
+curl -fsS https://zapzap.vemore.fr.eu.org/app/manifest.json | head -6
 ssh vemore@192.168.1.147 'docker ps --format "{{.Names}}\t{{.Image}}\t{{.Status}}" | grep zapzap'
 ssh vemore@192.168.1.147 'docker logs --tail 50 zapzap-backend'
 ```
 
+The health answers 200 on both domains, the new one with Cloudflare's two headers.
 The three containers run `192.168.1.25:5050/zapzap-*:<the sha deployed>` and are `healthy`;
-the redirects answer `302 https://zapzap.ombivince.synology.me/app/`, `301 …/app/parties/abc?x=1`
+the redirects answer `302 https://zapzap.vemore.fr.eu.org/app/`, `301 …/app/parties/abc?x=1`
 and `301 …/app/account`.
 The backend logs are the Rust ones (`RUST_LOG`, `info` by default): a `Starting ZapZap backend
 on 0.0.0.0:9999` line, and `AWS Bedrock LLM service initialized` when the LLM bots are on.
@@ -177,11 +182,11 @@ ssh vemore@192.168.1.147 'docker inspect -f "{{.Config.Image}} {{index .Config.L
 # player's password out of it, but any account works.
 read -rp 'user: ' U; read -rsp 'password: ' PW; echo
 TOKEN=$(jq -n --arg u "$U" --arg p "$PW" '{username: $u, password: $p}' \
-  | curl -fsS -H 'content-type: application/json' -d @- https://zapzap.ombivince.synology.me/api/auth/login \
+  | curl -fsS -H 'content-type: application/json' -d @- https://zapzap.vemore.fr.eu.org/api/auth/login \
   | jq -r .token); unset PW; [ -n "$TOKEN" ] && [ "$TOKEN" != null ] && echo "login: ok"
 # The parties being played (an admin account), then the state of those this account plays in.
-curl -fsS -H "authorization: Bearer $TOKEN" 'https://zapzap.ombivince.synology.me/api/admin/parties?status=playing' | jq -r '.parties[] | "\(.id) \(.name)"'
-curl -fsS -o /dev/null -w '%{http_code}\n' -H "authorization: Bearer $TOKEN" https://zapzap.ombivince.synology.me/api/game/<id>/state
+curl -fsS -H "authorization: Bearer $TOKEN" 'https://zapzap.vemore.fr.eu.org/api/admin/parties?status=playing' | jq -r '.parties[] | "\(.id) \(.name)"'
+curl -fsS -o /dev/null -w '%{http_code}\n' -H "authorization: Bearer $TOKEN" https://zapzap.vemore.fr.eu.org/api/game/<id>/state
 unset TOKEN
 ```
 
@@ -207,7 +212,7 @@ a new pull request, not by a rollback, unless the user wants the LLM bots back a
 All three containers `healthy`, health answers 200, `/` answers a 302 to `/app/`, `/app/`
 carries the `/app/` base href, `/app/parties` answers 200, no error at startup. Then drive
 the path the change touched in a browser (Playwright on
-`https://zapzap.ombivince.synology.me/`); for the PWA, sign in at `/app/` and check Chrome
+`https://zapzap.vemore.fr.eu.org/`); for the PWA, sign in at `/app/` and check Chrome
 offers "Install app". Record what was checked.
 
 ## 4. Roll back

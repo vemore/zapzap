@@ -1,27 +1,39 @@
 //! The key of a client for a per-client rate limit: its address behind the proxies.
 //!
-//! In production a request crosses two proxies before the backend: the Synology DSM
-//! reverse proxy (TLS), then the `zapzap-proxy` nginx (`nginx/nginx.conf`). Each appends
-//! the address it was connected from to `X-Forwarded-For` (`$proxy_add_x_forwarded_for`):
-//! DSM the client's, nginx DSM's. So the client is the entry `TRUSTED_PROXY_HOPS` (2) from
-//! the right; whatever stands left of it was sent by the client and is not trusted.
-//! DSM appends only through a custom header on its zapzap rule (`.llmwiki/Deployment.md`).
-//! nginx's `X-Real-IP` is DSM's address, the same for every client: not used.
+//! In production a request through `zapzap.vemore.fr.eu.org` crosses three proxies before
+//! the backend: Cloudflare (proxied DNS record), the Synology DSM reverse proxy (TLS to the
+//! origin), then the `zapzap-proxy` nginx (`nginx/nginx.conf`). Each appends the address it
+//! was connected from to `X-Forwarded-For`: Cloudflare the client's, DSM Cloudflare's edge
+//! (`$proxy_add_x_forwarded_for`), nginx DSM's. So the client is the entry
+//! `TRUSTED_PROXY_HOPS` from the right — `3`, set in `docker-compose.prod.yml`; whatever
+//! stands left of it was sent by the client and is not trusted. DSM appends only through a
+//! custom header on its rules (`.llmwiki/Deployment.md`). nginx's `X-Real-IP` is DSM's
+//! address, the same for every client: not used. Nor is `CF-Connecting-IP`: it can be
+//! trusted only on a request that came through Cloudflare, which nothing here checks.
 //!
-//! Once every trusted proxy appends (DSM needs its custom header), the key is never an
+//! When every trusted proxy appends and the request crossed them all, the key is never an
 //! entry the client could have chosen: a header with fewer entries than the hop count (a
 //! proxy did not append, so its leftmost entry may be the client's own), or an entry that
-//! is not an IP address, falls back to the connection's peer. Without DSM's entry, a
-//! client that sends `X-Forwarded-For: <forged>` reaches the backend as `[<forged>, DSM]`:
-//! the count matches, and no hop count tells it from `[client, DSM]`. An
-//! IPv6 address is keyed by its /64, the block one subscriber gets; an IPv4-mapped one by
-//! its IPv4.
+//! is not an IP address, falls back to the connection's peer. A forged entry does fill a
+//! missing one, though. Without DSM's entry, `X-Forwarded-For: <forged>` reaches the
+//! backend as `[<forged>, client, DSM]`, which no hop count tells from `[client, edge,
+//! DSM]`. So does a request that skips Cloudflare — the old domain
+//! `zapzap.ombivince.synology.me` during the transition, or the NAS's address on 443:
+//! `[client, DSM]` falls back to the peer, `[<forged>, client, DSM]` is keyed on
+//! `<forged>`. Only refusing on 443 what does not come from Cloudflare closes that
+//! (`.llmwiki/Deployment.md` § Behind Cloudflare); the global cap bounds it meanwhile.
+//! An IPv6 address is keyed by its /64, the block one subscriber gets; an IPv4-mapped one
+//! by its IPv4.
 
 use std::net::{IpAddr, Ipv6Addr, SocketAddr};
 
 use axum::http::HeaderMap;
 
-/// The proxies in front of the backend in production: DSM, then nginx
+/// The hop count when `TRUSTED_PROXY_HOPS` is unset: DSM, then nginx — the chain without
+/// Cloudflare. Production, behind Cloudflare too, sets `3` in `docker-compose.prod.yml`.
+/// A count above the proxies a request really crossed lets the client choose its key, one
+/// below keys it on a proxy's address: the default stays at the shorter chain, so a deploy
+/// that lost the variable shares keys rather than trusting what clients write.
 pub const DEFAULT_TRUSTED_PROXY_HOPS: usize = 2;
 
 /// `TRUSTED_PROXY_HOPS`: how many proxies append to `X-Forwarded-For` before the backend,
@@ -113,6 +125,37 @@ mod tests {
     }
 
     #[test]
+    fn behind_cloudflare_dsm_and_nginx_the_client_is_third_from_the_right() {
+        // Production: Cloudflare appends the client, DSM Cloudflare's edge, nginx DSM
+        // (`TRUSTED_PROXY_HOPS=3`, docker-compose.prod.yml)
+        let h = headers(&["203.0.113.7, 162.158.1.1, 192.168.1.25"]);
+        let got = client_ip(&h, peer(), 3);
+        assert_eq!(got.key, "203.0.113.7");
+        assert_eq!(got.forwarded_entries, 3);
+        // Cloudflare appends to what the client sent: that stays left of the client
+        let h = headers(&["1.2.3.4, 203.0.113.7, 162.158.1.1, 192.168.1.25"]);
+        assert_eq!(client_ip(&h, peer(), 3).key, "203.0.113.7");
+        // Two clients behind the same edge are two keys, not the edge's
+        let h = headers(&["203.0.113.8, 162.158.1.1, 192.168.1.25"]);
+        assert_eq!(client_ip(&h, peer(), 3).key, "203.0.113.8");
+        let h = headers(&["2001:db8:1:2::aa, 2a06:98c0::1, 192.168.1.25"]);
+        assert_eq!(client_ip(&h, peer(), 3).key, "2001:db8:1:2::/64");
+    }
+
+    #[test]
+    fn the_old_domain_skips_cloudflare_and_keys_on_the_peer() {
+        // zapzap.ombivince.synology.me during the transition: DSM and nginx only, two
+        // entries for three hops, so every such client shares nginx's peer address
+        let got = client_ip(&headers(&["203.0.113.7, 192.168.1.25"]), peer(), 3);
+        assert_eq!(got.key, "172.18.0.5");
+        assert_eq!(got.forwarded_entries, 2);
+        // The known limit until 443 answers Cloudflare alone: one entry the client wrote
+        // makes three, and it is the key (module doc; the global cap bounds it)
+        let h = headers(&["198.51.100.66, 203.0.113.7, 192.168.1.25"]);
+        assert_eq!(client_ip(&h, peer(), 3).key, "198.51.100.66");
+    }
+
+    #[test]
     fn what_the_client_sent_itself_is_not_trusted() {
         // The client sent `X-Forwarded-For: 1.2.3.4`; DSM and nginx appended theirs
         let h = headers(&["1.2.3.4, 203.0.113.7, 192.168.1.25"]);
@@ -192,7 +235,7 @@ mod tests {
         assert_eq!(got.forwarded_entries, 2);
         assert_eq!(client_ip(&HeaderMap::new(), None, 2).key, "unknown");
         // With `TRUSTED_PROXY_HOPS=1` (nginx alone in front, set by hand; the default is
-        // 2 everywhere), nginx's entry names the client
+        // 2, production sets 3), nginx's entry names the client
         assert_eq!(
             client_ip(&headers(&["203.0.113.7"]), peer(), 1).key,
             "203.0.113.7"

@@ -28,10 +28,17 @@ services:
       - RUST_LOG=${RUST_LOG:-info}
       - GOOGLE_OAUTH_CLIENT_ID=${GOOGLE_OAUTH_CLIENT_ID}
       # The browser origins CORS answers (zapzap-rust/src/infrastructure/cors.rs): the
-      # production domain alone, which serves the PWA same-origin; the Android app sends
+      # production domains alone, each serving the PWA same-origin; the Android app sends
       # no Origin. A default here, not in .env, so that no deploy runs permissive. .env can
-      # override it (comma-separated origins).
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://zapzap.ombivince.synology.me}
+      # override it (comma-separated origins). The second, zapzap.ombivince.synology.me, is
+      # the domain before Cloudflare (2026-12-10), kept while installed APKs still call it;
+      # it goes with the domain itself (.llmwiki/Deployment.md § Behind Cloudflare).
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-https://zapzap.vemore.fr.eu.org,https://zapzap.ombivince.synology.me}
+      # The proxies that append to X-Forwarded-For before the backend: Cloudflare, DSM,
+      # nginx (zapzap-rust/src/infrastructure/client_ip.rs). The guest rate limit keys on
+      # the entry this many from the right; a request on the old domain, which skips
+      # Cloudflare, holds one entry fewer and keys on nginx's address instead.
+      - TRUSTED_PROXY_HOPS=${TRUSTED_PROXY_HOPS:-3}
       # The pause between two bot actions (zapzap-rust/src/application/bot/runner.rs)
       - BOT_ACTION_DELAY_MS=${BOT_ACTION_DELAY_MS:-1000}
       # LLM bots (.llmwiki/Bots.md): passed only when set in .env, because a variable that
