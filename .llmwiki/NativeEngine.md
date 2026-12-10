@@ -49,7 +49,7 @@ Consumers: only `scripts/train-native.js` (`require('../native/index.js')`, `scr
 ### Strategies
 | Type string (napi) | Enum | Notes | Source |
 |---|---|---|---|
-| `random` (and any unknown string) | `Random` | plays first card, always zapzaps when eligible, always draws from deck, hand size 5 | `native/src/strategies/mod.rs:30-62` |
+| `random` (and any unknown string) | `Random` | plays first card, always zapzaps when eligible, always draws from deck, hand size 5 | `native/src/strategies/mod.rs:30-59` |
 | `hard`, **`hard_vince`** | `Hard` | `hard_vince` is silently mapped to plain Hard; deterministic seed 12345; hand size 4-6 random in golden score | `native/src/lib.rs:154-157`, `native/src/strategies/hard_bot.rs:16,198-200` |
 | `thibot` | `Thibot` | tracks played/taken cards; params in `static mut THIBOT_PARAMS` (genetically optimized: "44.25% winrate vs 40.55% baseline", 30 gens × 2000 games) mutated via `unsafe` | `native/src/strategies/thibot.rs:1-8,99-105,155,192-202` |
 | `drl` | `DRL` | `DRLStrategy` over `FastDQN`, default epsilon 0.1, random init unless weights synced | `native/src/strategies/drl_strategy.rs:34-60` |
