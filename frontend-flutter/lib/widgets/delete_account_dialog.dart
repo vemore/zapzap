@@ -64,11 +64,18 @@ class _DeleteAccountDialogState extends State<DeleteAccountDialog> {
     });
     try {
       await _auth.deleteAccount(password: password, credential: credential);
-      // Signed out: the router has replaced the screens, this dialog with
-      // them — unless it is still there.
-      if (mounted) Navigator.of(context).pop();
     } catch (error) {
       _refused(error);
+      return;
+    }
+    // Signed out: the router replaces the screens, this dialog with them.
+    // Closed here only while it is still the top route. Once the router has
+    // swapped the pages the dialog stays built one more frame, its route
+    // gone: `mounted` is still true, and a pop would take the login page
+    // instead and leave the navigator empty — the black screen of 1.0.4,
+    // when the Keystore erased the session within that frame.
+    if (mounted && (ModalRoute.isCurrentOf(context) ?? false)) {
+      Navigator.of(context).pop();
     }
   }
 
