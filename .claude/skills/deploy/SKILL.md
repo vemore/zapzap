@@ -152,7 +152,7 @@ never contacts the NAS.
 
 ```bash
 curl -fsS https://zapzap.vemore.fr.eu.org/api/health
-# Through Cloudflare's proxy, not straight to the NAS (.llmwiki/Deployment.md § Behind Cloudflare).
+# Through Cloudflare's proxy, not straight to the NAS (.llmwiki/Edge.md).
 curl -fsSI https://zapzap.vemore.fr.eu.org/api/health | grep -i -E '^(server: cloudflare|cf-ray:)'
 # The old domain, until it is dropped: installed APKs from before 2026-12-10 still call it.
 curl -fsS https://zapzap.ombivince.synology.me/api/health
