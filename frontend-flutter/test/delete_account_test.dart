@@ -107,6 +107,74 @@ void main() {
       expect(storage.values, isEmpty);
     });
 
+    // The black screen of 1.0.4 on Android: the Keystore erases the session
+    // in a few milliseconds, so the deletion returns one frame after the
+    // router has swapped the pages — the dialog's route is gone, its widget
+    // not yet (the overlay drops it a frame later). Popping then popped the
+    // login page, and the navigator was left empty.
+    for (final account in ['guest', 'password', 'Google']) {
+      testWidgets('$account: the session erased a frame after the router '
+          'left, still the login screen', (tester) async {
+        final backend = FakeLobbyBackend();
+        final storage = _GatedTokenStorage(switch (account) {
+          'guest' => {
+            TokenStorage.tokenKey: backend.guestToken,
+            TokenStorage.userKey: jsonEncode(FakeLobbyBackend.guestUser),
+            TokenStorage.guestKey: jsonEncode({
+              'userId': 'g1',
+              'username': 'Guest_12345',
+              'password': FakeLobbyBackend.guestPassword,
+            }),
+          },
+          _ => session(google: account == 'Google').values,
+        });
+        await pumpApp(
+          tester,
+          backend: backend,
+          storage: storage,
+          google: account == 'Google' ? FakeGoogleSignIn() : null,
+        );
+
+        await openDialog(tester);
+        if (account == 'password') {
+          await tester.enterText(
+            find.byKey(const Key('delete-account-password')),
+            'secret1',
+          );
+          await tester.pump();
+        }
+        await tester.tap(
+          find.byKey(
+            Key(
+              account == 'Google'
+                  ? 'delete-account-google'
+                  : 'delete-account-confirm',
+            ),
+          ),
+        );
+        // The call answered, signed out: the frame where the router swaps
+        // the pages, the session still being erased. The dialog is still
+        // built (offstage), its route no longer on the navigator.
+        await tester.pump();
+        expect(storage.erasing, isTrue);
+        expect(find.byType(LoginScreen), findsOneWidget);
+        final dialog = find.byKey(
+          const Key('delete-account-dialog'),
+          skipOffstage: false,
+        );
+        expect(dialog, findsOneWidget);
+        expect(ModalRoute.of(tester.element(dialog))!.isActive, isFalse);
+
+        storage.gate.complete();
+        await tester.pumpAndSettle();
+
+        expect(deleteCalls(backend), ['/api/auth/me']);
+        expect(find.byType(LoginScreen), findsOneWidget);
+        expect(find.byKey(const Key('delete-account-dialog')), findsNothing);
+        expect(storage.values, isEmpty);
+      });
+    }
+
     testWidgets('cancel sends nothing and stays signed in', (tester) async {
       final backend = FakeLobbyBackend();
       final storage = session();
@@ -315,4 +383,22 @@ void main() {
       expect(find.textContaining('Joueur supprimé'), findsWidgets);
     });
   });
+}
+
+/// A session store whose erasure ([clear]) waits for [gate], as the Android
+/// Keystore takes a few milliseconds — enough for a frame to pass.
+class _GatedTokenStorage extends MemoryTokenStorage {
+  _GatedTokenStorage(Map<String, String> values) : super({...values});
+
+  final gate = Completer<void>();
+
+  /// Whether [clear] has started and waits for [gate].
+  bool erasing = false;
+
+  @override
+  Future<void> clear() async {
+    erasing = true;
+    await gate.future;
+    await super.clear();
+  }
 }

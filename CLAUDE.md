@@ -45,7 +45,7 @@ without squash — and what it does not cover: `.llmwiki/Hooks.md`.
   gates, CI runs the tests. `.llmwiki/Hooks.md`, `.llmwiki/Testing.md`.
 - **A finished change is a green pull request against `master`.** Push, `gh pr create --base
   master` with a body saying what changed and why, `gh pr checks`, fix what fails, report the
-  URL and the check state. Never stack on another branch. A branch held back sets
+  URL and the check state. A branch held back sets
   `git config branch.<name>.noPullRequest true`, and you say so.
 - **You merge and deploy your own green pull requests, through `ship-parallel`**, in the lane
   their risk picked at planning time: squash-merge, deploy what the merge changed (`deploy`
@@ -81,8 +81,6 @@ scripts/wip.sh list all                          # the local backlog
 scripts/hooks_selftest.sh                        # the hooks
 evals/selftest.sh                                # agent-eval checks; real runs (paid): .llmwiki/AgentEvals.md
 ```
-
-Kill a local server by port, never by name: `lsof -ti:9999 | xargs kill`.
 
 ## Code style
 
