@@ -52,18 +52,23 @@ ton historique, tes statistiques et le classement, et garder le service en état
   ce qui y est dit.
 - Aucune publicité, aucun outil de mesure d'audience ou de suivi, aucun rapport de plantage
   envoyé à un tiers.
-- Les seuls tiers impliqués : **Cloudflare**, qui achemine les connexions au serveur et le
-  protège. Il déchiffre chaque connexion (TLS) avant de la chiffrer à nouveau vers le
-  serveur, et traite donc au passage le contenu des requêtes : ton adresse IP, tes
-  identifiants de connexion (mot de passe ou jeton de session) et tes données de jeu.
-  Cloudflare est une entreprise américaine et peut traiter ces données hors de l'Union
-  européenne, sous les garanties que le RGPD prévoit pour ces transferts (clauses
-  contractuelles types, Data Privacy Framework UE–États-Unis) ; sa propre politique de
-  confidentialité s'applique à ce qu'il en garde ; **Google**, quand tu choisis de te connecter avec Google (sa propre politique de
-  confidentialité s'applique alors) ; et, quand les bots « LLM » sont
-  activés sur le serveur, la situation de jeu d'une partie contre un tel bot (cartes,
-  scores — ni pseudo ni compte) peut être envoyée à un modèle d'IA hébergé (AWS Bedrock)
-  pour choisir le coup du bot.
+- Les seuls tiers impliqués :
+  - **Cloudflare**, qui achemine les connexions passant par
+    <https://zapzap.vemore.fr.eu.org/> — l'application web et les versions récentes de
+    l'application Android — et protège le serveur. Il déchiffre ces connexions (TLS) avant
+    de les chiffrer à nouveau vers le serveur, et traite donc au passage le contenu de leurs
+    requêtes : ton adresse IP, tes identifiants de connexion (mot de passe ou jeton de
+    session) et tes données de jeu. Cloudflare est une entreprise américaine et peut traiter
+    ces données hors de l'Union européenne, sous les garanties que le RGPD prévoit pour ces
+    transferts (clauses contractuelles types, Data Privacy Framework UE–États-Unis) ; sa
+    propre politique de confidentialité s'applique à ce qu'il en garde. Les anciennes
+    versions de l'application Android parlent encore au serveur directement, sans passer
+    par Cloudflare.
+  - **Google**, quand tu choisis de te connecter avec Google (sa propre politique de
+    confidentialité s'applique alors).
+  - **AWS Bedrock**, quand les bots « LLM » sont activés sur le serveur : la situation de
+    jeu d'une partie contre un tel bot (cartes, scores — ni pseudo ni compte) peut être
+    envoyée à ce modèle d'IA hébergé pour choisir le coup du bot.
 
 Ce que les autres joueurs voient de toi : ton pseudo, ta présence en ligne, tes parties et
 tes résultats (historique, classement).
@@ -136,17 +141,22 @@ statistics and the leaderboard, and keep the service working.
 - No sale of your data, and no sharing beyond the third parties below, each for what is
   said there.
 - No advertising, no analytics or tracking tool, no crash reports sent to a third party.
-- The only third parties involved: **Cloudflare**, which routes the connections to the
-  server and protects it. It decrypts each connection (TLS) before encrypting it again
-  towards the server, and so processes the content of requests in transit: your IP
-  address, your sign-in credentials (password or session token) and your game data.
-  Cloudflare is a US company and may process this data outside the European Union, under
-  the safeguards the GDPR provides for such transfers (standard contractual clauses, the
-  EU–US Data Privacy Framework); its own privacy policy applies to what it keeps of it;
-  **Google**, when you choose to sign in with Google (its
-  own privacy policy then applies); and, when "LLM" bots are enabled on the server, the game
-  situation of a game against such a bot (cards, scores — no username, no account) may be
-  sent to a hosted AI model (AWS Bedrock) to choose the bot's move.
+- The only third parties involved:
+  - **Cloudflare**, which routes the connections that go through
+    <https://zapzap.vemore.fr.eu.org/> — the web app and recent versions of the Android
+    app — and protects the server. It decrypts those connections (TLS) before encrypting
+    them again towards the server, and so processes the content of their requests in
+    transit: your IP address, your sign-in credentials (password or session token) and your
+    game data. Cloudflare is a US company and may process this data outside the European
+    Union, under the safeguards the GDPR provides for such transfers (standard contractual
+    clauses, the EU–US Data Privacy Framework); its own privacy policy applies to what it
+    keeps of it. Older versions of the Android app still talk to the server directly,
+    without going through Cloudflare.
+  - **Google**, when you choose to sign in with Google (its own privacy policy then
+    applies).
+  - **AWS Bedrock**, when "LLM" bots are enabled on the server: the game situation of a
+    game against such a bot (cards, scores — no username, no account) may be sent to this
+    hosted AI model to choose the bot's move.
 
 What other players see of you: your username, whether you are online, your games and your
 results (history, leaderboard).

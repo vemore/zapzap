@@ -396,7 +396,8 @@ mv "$NAS/.env.away" "$NAS/.env"
 # environment, is refused before anything is built, naming the variable, never its value.
 cp "$NAS/.env" "$NAS/.env.keep"
 for line in "ALLOWED_ORIGINS=https://value-not-printed.example" "TRUSTED_PROXY_HOPS=7-not-printed" \
-            "  export TRUSTED_PROXY_HOPS_BY_HOST = value-not-printed=9"; do
+            "  export TRUSTED_PROXY_HOPS_BY_HOST = value-not-printed=9" \
+            "ALLOWED_ORIGINS: https://yaml-style-not-printed.example"; do
     key=$(printf '%s' "$line" | sed -E 's/^[[:space:]]*(export[[:space:]]+)?([A-Z_]+).*/\2/')
     echo "$line" >> "$NAS/.env"
     deploy; rc=$?
@@ -408,6 +409,7 @@ for line in "ALLOWED_ORIGINS=https://value-not-printed.example" "TRUSTED_PROXY_H
     report "a rollback with it is refused too"  1 "$rc"
     has "for the same reason"                   "$key (.env)"
     report "having stopped nothing"             "" "$(steps)"
+    report "and left no candidate compose file" "" "$(ls "$NAS" | grep -E '^compose\.yaml\.(next|rendered)$')"
     cp "$NAS/.env.keep" "$NAS/.env"
 done
 deploy TRUSTED_PROXY_HOPS=3; rc=$?

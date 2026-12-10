@@ -160,7 +160,8 @@ remote_preflight() {
     # nothing has been built yet. The names only: .env holds secrets.
     local key overridden=""
     for key in $COMPOSE_OWNED_VARS; do
-        if grep -qE "^[[:space:]]*(export[[:space:]]+)?$key[[:space:]]*=" .env; then
+        # `KEY=value`, `export KEY=value`, and the YAML-style `KEY: value` Compose also reads
+        if grep -qE "^[[:space:]]*(export[[:space:]]+)?$key[[:space:]]*[=:]" .env; then
             overridden="$overridden $key (.env)"
         elif [ -n "${!key+set}" ]; then
             overridden="$overridden $key (the NAS shell's environment)"
@@ -217,16 +218,19 @@ remote() {  # mode, deploy dir, [tag]
     export COMPOSE_PROJECT_NAME=zapzap
     cd "$dir" 2>/dev/null || die "✗ REFUSING TO DEPLOY: no deploy directory $dir on the NAS."
 
+    # Whatever happens next, the candidate files never outlive a deploy or a rollback, a
+    # refusal of the preflight included: compose.yaml stays what runs until the new file is
+    # swapped in, after a successful `down`. Not for `check`, which runs before the candidate
+    # is sent. (Expanded now: the function's locals are gone when the trap runs.)
+    if [ "$mode" != check ]; then
+        # shellcheck disable=SC2064
+        trap "rm -f '$PWD/compose.yaml.next' '$PWD/compose.yaml.rendered'" EXIT
+    fi
     remote_preflight
     if [ "$mode" = check ]; then
         echo "✓ NAS ready: $dir has .env and data/zapzap.db, owned by uid $DATA_UID"
         return 0
     fi
-    # Whatever happens next, the candidate files never outlive this run: compose.yaml stays
-    # what runs until the new file is swapped in, after a successful `down`.
-    # (Expanded now: the function's locals are gone when the trap runs.)
-    # shellcheck disable=SC2064
-    trap "rm -f '$PWD/compose.yaml.next' '$PWD/compose.yaml.rendered'" EXIT
 
     # A rollback restores the compose file the tag ran with — its environment and health
     # checks, not only its images. Kept by every deploy; failing that, rendered from git by
