@@ -5913,6 +5913,71 @@ async fn test_a_client_cannot_choose_its_guest_rate_limit_key() {
     assert_eq!(status, StatusCode::CREATED, "{body}");
 }
 
+/// `POST /api/auth/guest` for `host`, as the proxies passed it on with `xff`
+async fn post_guest_for(app: &mut Router, host: &str, xff: &str) -> (StatusCode, Value) {
+    let request = Request::builder()
+        .method("POST")
+        .uri("/api/auth/guest")
+        .header("Host", host)
+        .header("X-Forwarded-For", xff)
+        .body(Body::empty())
+        .unwrap();
+    let response = ServiceExt::<Request<Body>>::ready(app)
+        .await
+        .unwrap()
+        .call(request)
+        .await
+        .unwrap();
+    let status = response.status();
+    let bytes = response.into_body().collect().await.unwrap().to_bytes();
+    (
+        status,
+        serde_json::from_slice(&bytes).unwrap_or(Value::Null),
+    )
+}
+
+#[tokio::test]
+async fn test_the_guest_rate_limit_counts_the_hops_of_each_domain() {
+    use zapzap_backend::infrastructure::client_ip::ProxyHops;
+    use zapzap_backend::infrastructure::rate_limit::GUEST_PER_IP;
+    std::env::set_var("DATABASE_URL", "sqlite::memory:");
+    std::env::set_var("JWT_SECRET", "test-secret-key");
+    let mut state = AppState::new().await.unwrap();
+    // Production's counts (docker-compose.prod.yml, tests/prod_compose_tests.rs)
+    state.proxy_hops =
+        ProxyHops::parse(Some("2".into()), Some("zapzap.vemore.fr.eu.org=3")).unwrap();
+    let mut app = api::build_app(Arc::new(state));
+
+    // Through Cloudflare: a new forged entry each time, left of Cloudflare's, still counts
+    // against the one client
+    let new = "zapzap.vemore.fr.eu.org";
+    for n in 0..GUEST_PER_IP {
+        let xff = format!("203.0.113.{n}, 198.51.100.1, 162.158.1.1, 192.168.1.25");
+        let (status, body) = post_guest_for(&mut app, new, &xff).await;
+        assert_eq!(status, StatusCode::CREATED, "guest {n}: {body}");
+    }
+    let xff = "203.0.113.99, 198.51.100.1, 162.158.1.1, 192.168.1.25";
+    let (status, body) = post_guest_for(&mut app, new, xff).await;
+    assert_error(status, &body, StatusCode::TOO_MANY_REQUESTS, "RATE_LIMITED");
+    // Another client behind the same Cloudflare edge has its own key
+    let xff = "198.51.100.2, 162.158.1.1, 192.168.1.25";
+    let (status, body) = post_guest_for(&mut app, new, xff).await;
+    assert_eq!(status, StatusCode::CREATED, "{body}");
+
+    // The old domain, DSM and nginx alone: each client its own key, not one shared by all
+    let old = "zapzap.ombivince.synology.me";
+    for client in ["198.51.100.3", "198.51.100.4"] {
+        for n in 0..GUEST_PER_IP {
+            let xff = format!("203.0.113.{n}, {client}, 192.168.1.25");
+            let (status, body) = post_guest_for(&mut app, old, &xff).await;
+            assert_eq!(status, StatusCode::CREATED, "{client} guest {n}: {body}");
+        }
+        let xff = format!("{client}, 192.168.1.25");
+        let (status, body) = post_guest_for(&mut app, old, &xff).await;
+        assert_error(status, &body, StatusCode::TOO_MANY_REQUESTS, "RATE_LIMITED");
+    }
+}
+
 #[tokio::test]
 async fn test_guest_accounts_have_a_global_cap() {
     use zapzap_backend::infrastructure::rate_limit::RateLimiter;

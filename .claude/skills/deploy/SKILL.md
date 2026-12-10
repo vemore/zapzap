@@ -78,7 +78,10 @@ gone, and production's `.env` holds only keys the Rust stack reads. How it went:
 
 The script checks the rest itself, on the NAS, before building: the deploy directory, its
 `.env`, `data/zapzap.db`, and that **uid 1000** (the backend image's user) owns `data/`, the
-database files and `bot-strategies/` — refusing with the `chown` to run otherwise.
+database files and `bot-strategies/` — refusing with the `chown` to run otherwise; and
+that `.env` does not set `ALLOWED_ORIGINS`, `TRUSTED_PROXY_HOPS` or
+`TRUSTED_PROXY_HOPS_BY_HOST`, whose values are `docker-compose.prod.yml`'s (refused, naming
+the variable: remove the line, or change the compose default in a pull request).
 
 ## 2. Deploy
 

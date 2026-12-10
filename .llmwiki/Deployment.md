@@ -55,7 +55,8 @@ root `docker-compose.yml`):
 | `RUST_LOG` | `${RUST_LOG:-info}` | stdout only: the Rust backend writes no log file, so there is no `logs/` mount |
 | `GOOGLE_OAUTH_CLIENT_ID` | from `.env` | Google login |
 | `ALLOWED_ORIGINS` | `${ALLOWED_ORIGINS:-https://zapzap.vemore.fr.eu.org,https://zapzap.ombivince.synology.me}` | the only origins CORS grants (below): the public URL and, for the transition, the old domain; a default in the compose file, so no deploy runs permissive for want of a `.env` line. Production's `.env` has no such line (checked 2026-09-27): the default applies. The root and `zapzap-rust/` compose files pass it bare, only when set |
-| `TRUSTED_PROXY_HOPS` | `${TRUSTED_PROXY_HOPS:-3}` | Cloudflare, DSM and nginx append to `X-Forwarded-For`: the guest rate limit keys on the entry 3 from the right (§ Behind Cloudflare). The code's default is 2, the chain without Cloudflare, hence the line. `zapzap-rust/tests/prod_compose_tests.rs` reads this default and `ALLOWED_ORIGINS`' through the backend's own parsers |
+| `TRUSTED_PROXY_HOPS` | `${TRUSTED_PROXY_HOPS:-2}` | the proxies that append to `X-Forwarded-For` for a host the next line does not name — the old domain: DSM, nginx. The guest rate limit keys on the entry that many from the right (§ Behind Cloudflare) |
+| `TRUSTED_PROXY_HOPS_BY_HOST` | `${TRUSTED_PROXY_HOPS_BY_HOST:-zapzap.vemore.fr.eu.org=3}` | the same count by `Host`: Cloudflare, DSM, nginx on the new domain. A malformed entry stops the backend. `zapzap-rust/tests/prod_compose_tests.rs` reads these two defaults and `ALLOWED_ORIGINS`' through the backend's own parsers — the committed defaults only; the deploy refuses a NAS `.env` that sets any of the three (§ How a deploy happens) |
 | `BOT_ACTION_DELAY_MS` | `${BOT_ACTION_DELAY_MS:-1000}` | the pause between two bot actions, read by `action_delay_from` (`zapzap-rust/src/application/bot/runner.rs`, default 1000 ms, `0` means no pause); production's `.env` sets `2000` |
 | `AWS_BEDROCK_ENABLED`, `AWS_BEDROCK_REGION`, `AWS_BEDROCK_MODEL_ID`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | bare keys: passed only when `.env` sets them | a present `AWS_BEDROCK_ENABLED` decides alone, and an empty `AWS_BEDROCK_REGION` would replace the `us-east-1` default ([[Backend]], `llm_enabled`). Unset, the model is gpt-oss-120b (`openai.gpt-oss-120b-1:0`), which `us-east-1` serves; a `.env` that sets `AWS_BEDROCK_MODEL_ID` keeps that model (Llama 3.3 is `us.meta.llama3-3-70b-instruct-v1:0`), and a region set there must serve the model ([[Bots]] § LLM bot has the regions). Compose v2 — the NAS's — resolves bare keys from `.env`, and leaves one `.env` does not set out (`docker compose config`, 5.5.1, 2026-09-28); v1.29.2 did the same (checked 2026-09-24) |
 | `BOT_STRATEGIES_DIR` | `/app/data/bot-strategies` | the LLM bots' memory, on the mount |
@@ -131,14 +132,17 @@ the backend writes lives under `data/`.
 
 Since 2026-12-10 the public URL is `zapzap.vemore.fr.eu.org`, a record of the
 `vemore.fr.eu.org` zone on Cloudflare with its proxy on: the name resolves to Cloudflare's
-addresses, never the home IP, and every request reaches the NAS from a Cloudflare edge.
+addresses, not the home IP, and every request by that name reaches the NAS from a
+Cloudflare edge. **The NAS's address stays public until the old domain is dropped**: that
+name still resolves to the home IP, and 443 answers everyone (the wip entry
+`2026-12-10-drop-domain-ombivince-synology-me`).
 The chain: client → Cloudflare (TLS) → DSM's reverse proxy on 443 (TLS) → `zapzap-proxy`
 nginx → backend. What it needs is set by hand — the Cloudflare dashboard, DSM's GUI, the
 Google Cloud console —; nothing of it is in the repository:
 
 | Where | Setting | Why |
 |---|---|---|
-| Cloudflare DNS | the `zapzap` record, Proxy status **Proxied** (an A record to the home IP, or a CNAME to `ombivince.synology.me` so that the Synology DDNS keeps it current) | the NAS's address is never published |
+| Cloudflare DNS | the `zapzap` record, Proxy status **Proxied** (an A record to the home IP, or a CNAME to `ombivince.synology.me` so that the Synology DDNS keeps it current) | the new name does not publish the NAS's address (the old one still does, above) |
 | Cloudflare SSL/TLS | encryption mode **Full (strict)** | Cloudflare checks the NAS's certificate: Flexible would reach the NAS in plain HTTP, Full would accept any certificate |
 | DSM certificate | one valid for `zapzap.vemore.fr.eu.org`: a Cloudflare Origin CA certificate, or Let's Encrypt through a DNS challenge (an HTTP challenge answers through the proxy) | Full (strict) refuses anything else (error 526) |
 | DSM reverse proxy | a rule for `zapzap.vemore.fr.eu.org` to the destination of the old domain's rule, with the custom header `X-Forwarded-For` `$proxy_add_x_forwarded_for` (§ The client address behind DSM) | without it the new domain's guests share one key, and a forged entry takes the missing one's place |
@@ -161,25 +165,39 @@ Flutter PWA), so they are revalidated with the NAS or not stored, and a deploy s
 
 **The client address.** Cloudflare appends the address it was connected from to
 `X-Forwarded-For`, after whatever the client sent; DSM appends Cloudflare's edge, nginx DSM:
-`[…, client, edge, DSM]`. Production therefore sets `TRUSTED_PROXY_HOPS=3`
-(`docker-compose.prod.yml`; the rule: [[Api]] § Guest accounts). The code's default stays 2,
-the chain without Cloudflare: a count above the proxies a request really crossed lets the
-client choose its key, one below only makes clients share a proxy's, so a deploy that lost
-the variable fails toward sharing. `CF-Connecting-IP` is not read: it can be trusted only on
-a request that came through Cloudflare, which the backend cannot tell while 443 answers
-everyone. The check is that of § The client address behind DSM, with 3 entries.
+`[…, client, edge, DSM]`, 3 hops. The old domain skips Cloudflare: `[…, client, DSM]`, 2
+hops. So the count follows the request's `Host`, which DSM and nginx pass on:
+`TRUSTED_PROXY_HOPS_BY_HOST=zapzap.vemore.fr.eu.org=3`, `TRUSTED_PROXY_HOPS=2` for the old
+domain and any other host (`docker-compose.prod.yml`; `ProxyHops`,
+`zapzap-rust/src/infrastructure/client_ip.rs`; the rule: [[Api]] § Guest accounts). Both
+domains' clients get a key each. A count above the proxies a request really crossed lets the
+client choose its key, one below only makes clients share a proxy's: an unnamed host, and the
+code's default, take the shorter chain, so a lost variable fails toward sharing.
+
+| Request | Host | `X-Forwarded-For` at the backend | Hops | Key |
+|---|---|---|---|---|
+| through Cloudflare | new | `[…, client, edge, DSM]` | 3 | the client, whatever it wrote left of it |
+| the old domain, straight to DSM | old | `[…, client, DSM]` | 2 | the client, the same |
+| straight to DSM (the home IP on 443) | new, written by the client | `[client, DSM]` | 3 | nginx's address, shared by every such request |
+| the same, one forged entry | new | `[<forged>, client, DSM]` | 3 | `<forged>`: the one key a client can choose; `GUEST_GLOBAL` (300/h) bounds it until 443 answers Cloudflare's ranges alone |
+| through another Cloudflare zone pointed at the NAS | any other | `[…, client, edge, DSM]` | 2 | Cloudflare's edge: shared, never chosen |
+
+`Host` is the client's to write, but Cloudflare and DSM route by it, and it only picks the
+count: why it is read by the backend rather than turned into a header by an nginx `map`, the
+module doc of `client_ip.rs`. `CF-Connecting-IP` is not read: it can be trusted only on a
+request that came through Cloudflare, which the backend cannot tell while 443 answers
+everyone. **The DSM rules must pass `Host` on**; if one did not, every request would take 2
+hops and the new domain's guests would share Cloudflare's edge addresses — never a chosen
+key. The check is that of § The client address behind DSM, from the new domain then the
+old.
 
 **The old domain, during the transition.** An installed APK calls the `productionUrl` it was
 built with ([[FrontendFlutter]] § API configuration), so `zapzap.ombivince.synology.me` keeps
-its DSM rule, its certificate and its `ALLOWED_ORIGINS` entry until the Android release
-carrying the new URL is at 100 % and the old domain's traffic is near zero. Meanwhile a
-request on it skips Cloudflare and holds 2 entries for 3 hops, so its key falls back to
-nginx's address: those guests share one bucket of 5 per hour (accepted on 2026-12-10). A
-client that skips Cloudflare — the old domain, or the home IP on 443 — can also send one
-forged entry, `[<forged>, client, DSM]`, and choose its key
-(`the_old_domain_skips_cloudflare_and_keys_on_the_peer`, `client_ip.rs`): `GUEST_GLOBAL`
-bounds it, and 443 answering Cloudflare's IP ranges alone closes it, which dropping the old
-domain allows.
+its DSM rule, its certificate, its `ALLOWED_ORIGINS` entry and its 2 hops until the Android
+release carrying the new URL is at 100 % and the old domain's traffic is near zero (the wip
+entry `2026-12-10-drop-domain-ombivince-synology-me`). Then 443 can answer Cloudflare's IP
+ranges alone, which closes the forged-entry row of the table above and stops publishing the
+NAS's address.
 
 **The checks after the cutover**: `dig +short zapzap.vemore.fr.eu.org` answers Cloudflare's
 addresses only; `curl -sI https://zapzap.vemore.fr.eu.org/api/health` answers 200 with
@@ -204,10 +222,13 @@ sent, then the address DSM was connected from) → Save.
 `https://zapzap.vemore.fr.eu.org/app/` (« Jouer sans compte »), then
 `ssh vemore@192.168.1.147 'cd /home/vemore/docker/zapzap && docker compose -p zapzap -f
 compose.yaml logs backend | grep "Guest account created" | tail -1'` must read `for <that
-address> (3 X-Forwarded-For entries)` (`<prefix>::/64` over IPv6). `2` entries and a `172.x`
-address (the nginx container, the fallback peer) means DSM no longer appends on the new
-domain's rule. On the old domain, which skips Cloudflare, `2` entries and the `172.x` peer
-are what the transition expects (§ Behind Cloudflare).
+address> (3 X-Forwarded-For entries, 3 hops for host zapzap.vemore.fr.eu.org)`
+(`<prefix>::/64` over IPv6). `2` entries and a `172.x` address (the nginx container, the
+fallback peer) means DSM no longer appends on the new domain's rule; `2 hops` or another host
+means the rule no longer passes `Host` on. Then the same from
+`https://zapzap.ombivince.synology.me/app/` (or an APK from before 2026-12-10): `(2
+X-Forwarded-For entries, 2 hops for host zapzap.ombivince.synology.me)` and the phone's
+address. A guest's line before 2026-12-10 has no hops nor host.
 Verified 2026-09-29 12:08 UTC, from a phone on 4G, on the pre-#191 build (hops 2): `Guest
 account created: Guest_01962385 (…) for 92.184.103.42 (2 X-Forwarded-For entries)` — the
 carrier's public address, 2 entries: DSM appends.
@@ -309,7 +330,13 @@ configured by the untracked `scripts/deploy.env` (`REGISTRY`, `NAS_SSH`, `NAS_DE
    `VITE_GOOGLE_OAUTH_CLIENT_ID` (the Google client id of the PWA, from
    `deploy.env` or the repository's `.env`);
 2. **check the NAS** before building: the deploy directory, its `.env`, `data/zapzap.db`, and
-   uid 1000 owning `data/` — the refusals print the fix;
+   uid 1000 owning `data/` — the refusals print the fix; and that neither `.env` nor the NAS
+   shell sets `ALLOWED_ORIGINS`, `TRUSTED_PROXY_HOPS` or `TRUSTED_PROXY_HOPS_BY_HOST`
+   (`COMPOSE_OWNED_VARS`): their value is `docker-compose.prod.yml`'s default, the one its
+   tests read, and a line that replaced it unseen would change who may read the API or what
+   the guest rate limit keys on. Refused rather than warned — a warning scrolls past a deploy's
+   output, and nothing is built yet —, naming the variable and never the value; a rollback
+   checks the same;
 3. `docker build` HEAD's three images — `zapzap-backend` (`CARGO_FEATURES=bedrock`),
    `zapzap-frontend-flutter` (with the client id), `zapzap-proxy` — tagged with the first 12 characters of the sha (a fixed length, unlike
    `--short`) and `latest`, labelled `org.opencontainers.image.revision`; **refuse** a backend
@@ -409,7 +436,7 @@ leave nothing running.
 otherwise survives, and the `down` then reports `Network ... Resource is still in use` —
 reproduced locally on Compose v2, what the NAS runs since 2026-09-28; v1 1.29.2 only warned.
 
-`scripts/deploy_nas_selftest.sh` pins all of this offline (the `hooks` CI job, 199 cases): a
+`scripts/deploy_nas_selftest.sh` pins all of this offline (the `hooks` CI job, 223 cases): a
 sandbox repository and deploy directory, `ssh` stubbed to run the remote half locally, and
 `docker`, `curl`, `jq` and `sleep` stubbed, the `docker` stub answering a state per service.
 Compose is one stub behind `docker compose` (v2, its `ps` hiding a `Created` container
@@ -531,7 +558,14 @@ backup, never overwritten); prune old backups by hand. Backups are gitignored (`
   rather than `CF-Connecting-IP` or a list of Cloudflare's ranges in the backend: the header
   is any client's to write while 443 answers everyone, and a range list would be one more
   thing to keep current in the repository, for a hole that restricting 443 to those ranges
-  closes at the network once the old domain goes. The 3 lives in the production compose
+  closes at the network once the old domain goes. The counts live in the production compose
   file, as `ALLOWED_ORIGINS` does, and the code's default stays 2, the direction that
   fails toward shared keys. Both domains stay in `ALLOWED_ORIGINS` for the transition.
+  After review (same PR, user decision): one count of 3 for every request made the old
+  domain — every APK on Play then — fall back to nginx's address, all its guests sharing
+  5 per hour; the count follows `Host` instead (`TRUSTED_PROXY_HOPS_BY_HOST`), read by the
+  backend rather than set by an nginx `map $host`, which would trust the same client-sent
+  `Host` from a second file. A forged `Host` does no worse than the forged entry 3 hops
+  already allowed off Cloudflare. And the deploy refuses a `.env` that sets the three
+  compose-owned variables, so the tested defaults are the values that run.
 - 2026-09-25 (feat/delete-own-account): the privacy policy is baked into the proxy image rather than served by the React image or mounted from the deploy directory: the NAS holds no clone, and the proxy is the one image that owns the site's own paths (`/app`, `/nginx-health`). A policy change is then an ordinary deploy.

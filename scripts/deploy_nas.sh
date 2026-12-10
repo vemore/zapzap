@@ -66,6 +66,10 @@ IMAGES="backend:zapzap-backend:zapzap-rust frontend-flutter:zapzap-frontend-flut
 # can restore the exact compose file a tag ran with.
 KEEP_COMPOSES=10
 
+# The backend variables whose value is docker-compose.prod.yml's default and nothing else:
+# the NAS's .env (or its shell) must not set them (remote_preflight).
+COMPOSE_OWNED_VARS="ALLOWED_ORIGINS TRUSTED_PROXY_HOPS TRUSTED_PROXY_HOPS_BY_HOST"
+
 # The uid the backend image runs as (zapzap-rust/Dockerfile). DEPLOY_DATA_UID exists for
 # the self-test only, whose sandbox files belong to whoever runs it.
 DATA_UID="${DEPLOY_DATA_UID:-1000}"
@@ -149,6 +153,23 @@ remote_preflight() {
     [ -f .env ] || die "✗ REFUSING TO DEPLOY: $PWD/.env is missing." \
         "  It holds the production secrets (JWT_SECRET, Google, AWS) and is placed there by" \
         "  hand, never by this script: .claude/skills/deploy/SKILL.md, first deploy."
+    # The CORS origins and the proxy hop counts are defaults of docker-compose.prod.yml,
+    # tested there (zapzap-rust/tests/prod_compose_tests.rs); a .env line or a variable of
+    # this shell would replace them unseen — the guest rate limit's key, or which sites may
+    # read the API. Refused, not warned: a warning scrolls past a deploy's output, and
+    # nothing has been built yet. The names only: .env holds secrets.
+    local key overridden=""
+    for key in $COMPOSE_OWNED_VARS; do
+        if grep -qE "^[[:space:]]*(export[[:space:]]+)?$key[[:space:]]*=" .env; then
+            overridden="$overridden $key (.env)"
+        elif [ -n "${!key+set}" ]; then
+            overridden="$overridden $key (the NAS shell's environment)"
+        fi
+    done
+    [ -z "$overridden" ] || die "✗ REFUSING TO DEPLOY: set outside docker-compose.prod.yml:$overridden." \
+        "  Its default there is what production must run (.llmwiki/Deployment.md § Behind" \
+        "  Cloudflare). Remove the line from $PWD/.env (or unset the variable), or change the" \
+        "  default in docker-compose.prod.yml in a pull request. Nothing was pulled or stopped."
     [ -f data/zapzap.db ] || die "✗ REFUSING TO DEPLOY: $PWD/data/zapzap.db is missing." \
         "  The backend would start on an empty database, which reads as every account lost." \
         "  Copy the production database there first (.claude/skills/deploy/SKILL.md)."

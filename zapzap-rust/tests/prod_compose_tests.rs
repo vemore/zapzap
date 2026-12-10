@@ -1,9 +1,11 @@
-//! The backend environment `docker-compose.prod.yml` gives production, read through the
-//! parsers the backend itself runs on it. The values are defaults in the compose file
-//! (`${NAME:-default}`), which production's `.env` does not override
-//! (`.llmwiki/Deployment.md` § The backend service).
+//! The defaults `docker-compose.prod.yml` commits for the backend's environment
+//! (`${NAME:-default}`), read through the parsers the backend itself runs on them. This
+//! checks the committed default only: a line of the NAS's `.env` would replace it, which
+//! `scripts/deploy_nas.sh` refuses for these variables (`.llmwiki/Deployment.md` § Behind
+//! Cloudflare).
 
-use zapzap_backend::infrastructure::client_ip::trusted_proxy_hops_from;
+use axum::http::{header, HeaderMap};
+use zapzap_backend::infrastructure::client_ip::ProxyHops;
 use zapzap_backend::infrastructure::cors::AllowedOrigins;
 
 /// The default `docker-compose.prod.yml` gives `name` in the backend's environment
@@ -23,14 +25,25 @@ fn prod_default(name: &str) -> String {
         .to_string()
 }
 
+/// The hop count production gives a request for `host`
+fn hops_for(hops: &ProxyHops, host: &str) -> usize {
+    let mut headers = HeaderMap::new();
+    headers.insert(header::HOST, host.parse().unwrap());
+    hops.for_request(&headers)
+}
+
 #[test]
-fn production_trusts_three_proxy_hops() {
-    // Cloudflare, DSM, nginx (client_ip.rs): the default of the code is the chain
-    // without Cloudflare, so production must say 3
-    assert_eq!(
-        trusted_proxy_hops_from(Some(prod_default("TRUSTED_PROXY_HOPS"))),
-        3
-    );
+fn production_trusts_three_hops_on_the_new_domain_and_two_on_the_old() {
+    // Cloudflare, DSM, nginx on the new domain; DSM, nginx on the old one and any other
+    // host (client_ip.rs)
+    let hops = ProxyHops::parse(
+        Some(prod_default("TRUSTED_PROXY_HOPS")),
+        Some(&prod_default("TRUSTED_PROXY_HOPS_BY_HOST")),
+    )
+    .unwrap();
+    assert_eq!(hops_for(&hops, "zapzap.vemore.fr.eu.org"), 3);
+    assert_eq!(hops_for(&hops, "zapzap.ombivince.synology.me"), 2);
+    assert_eq!(hops.for_request(&HeaderMap::new()), 2);
 }
 
 #[test]
