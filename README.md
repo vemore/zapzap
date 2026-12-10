@@ -325,7 +325,7 @@ For complete rules, see the [Game Rules](#-complete-game-rules) section below.
 
 | Part | Path | Stack | Status |
 |---|---|---|---|
-| Backend | `zapzap-rust/` | Rust 1.92 (pinned), axum, sqlx/SQLite, JWT | **runs in production** (since 2026-09-24) |
+| Backend | `zapzap-rust/` | Rust 1.94.1 (pinned), axum, sqlx/SQLite, JWT | **runs in production** (since 2026-09-24) |
 | Flutter client | `frontend-flutter/` | Flutter 3.47 (Dart 3.13), Provider, go_router, gen-l10n in ten languages (fr, en, es, pt, de, ru, ja, hi, id, ar) | the only client: login, register (password or Google), the party list, create-party, the lobby, the game board, a rules sheet, an offline example game (tutorial), history and statistics, the account page, the admin screen (users, parties, statistics); Android + PWA deployed under `/app/` |
 | Native engine | `native/` | Rust cdylib (napi), burn | offline bot training |
 

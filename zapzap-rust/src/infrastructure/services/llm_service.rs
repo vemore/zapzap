@@ -764,5 +764,34 @@ mod tests {
             let error = answer.unwrap_err().to_string();
             assert!(error.contains("max_tokens"), "{error}");
         }
+
+        /// Cargo.toml turns the SDK's default features off to drop its legacy client: the
+        /// default HTTPS client must still be there, or every request fails before it is
+        /// sent ("No HTTP client was available", a dispatch failure of kind `Other`). A
+        /// refused connection, an I/O error, proves a client tried.
+        #[tokio::test]
+        async fn test_bedrock_client_has_a_default_http_client() {
+            use aws_sdk_bedrockruntime::config::Credentials;
+            use aws_sdk_bedrockruntime::error::{DisplayErrorContext, SdkError};
+
+            let port = {
+                let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+                listener.local_addr().unwrap().port()
+            };
+            let sdk_config = aws_sdk_bedrockruntime::Config::builder()
+                .behavior_version(aws_sdk_bedrockruntime::config::BehaviorVersion::latest())
+                .region(aws_sdk_bedrockruntime::config::Region::new("us-east-1"))
+                .credentials_provider(Credentials::new("AKID", "SECRET", None, None, "test"))
+                .endpoint_url(format!("http://127.0.0.1:{port}"))
+                .build();
+            let client = aws_sdk_bedrockruntime::Client::from_conf(sdk_config);
+
+            let error = converse_request(&client, &config(DEFAULT_BEDROCK_MODEL_ID), "s", "u", 8)
+                .send()
+                .await
+                .unwrap_err();
+            let tried = matches!(&error, SdkError::DispatchFailure(failure) if failure.is_io());
+            assert!(tried, "{}", DisplayErrorContext(&error));
+        }
     }
 }

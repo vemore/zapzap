@@ -4,7 +4,7 @@
 # Stage 1: Build
 # Keep in step with rust-toolchain.toml. The Alpine image targets x86_64-unknown-linux-musl,
 # which links statically by default: the binary needs no libc, no OpenSSL at run time.
-FROM rust:1.92-alpine AS builder
+FROM rust:1.94.1-alpine AS builder
 
 # Crates that compile C: libsqlite3-sys (bundled SQLite) and ring need a C toolchain and the
 # musl headers; aws-lc-sys (rustls' crypto under the `bedrock` feature) also needs cmake,

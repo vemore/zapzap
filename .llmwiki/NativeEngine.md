@@ -2,7 +2,7 @@
 
 > Scope: `native/` — the Rust cdylib (napi) simulation engine used offline for DRL training and genetic tuning of bots, plus the two Node scripts in `scripts/` that drive it. The backend does not use it at runtime.
 > Related: [[Architecture]] · [[Bots]] · [[GameRules]] · [[Testing]]
-> Updated: 2026-09-27
+> Updated: 2026-12-10
 
 ## Facts
 
@@ -14,7 +14,7 @@
 | ML | `burn` 0.16 (no default features) + `burn-ndarray`, `burn-autodiff` (CPU only; feature `cpu`, GPU "can be added later") | `native/Cargo.toml:20-23,36-39` |
 | Other deps | `rand` 0.8 (small_rng), `smallvec`, `rayon`, `num_cpus`, `serde`, `safetensors` 0.4 | `native/Cargo.toml:16-33` |
 | Release profile | `lto = true`, `opt-level = 3` | `native/Cargo.toml:41-43` |
-| Toolchain | pinned `1.92` + rustfmt, clippy | `native/rust-toolchain.toml:3-4` |
+| Toolchain | pinned `1.94.1` + rustfmt, clippy | `native/rust-toolchain.toml:3-4` |
 | Node build | `npm run build` = `napi build --platform --release` (needs `@napi-rs/cli` ^2.18.0); `npm test` = `cargo test` | `native/package.json:14-21` |
 | JS entry | `index.js` (napi loader, committed) + `index.d.ts` typings; built `*.node` is gitignored | `native/package.json:4-5`, `.gitignore:129` |
 | Lockfile | `native/Cargo.lock` is gitignored and untracked (unlike `zapzap-rust/Cargo.lock`) | `.gitignore:128` |
@@ -99,5 +99,5 @@ Hard and Thibot are re-instantiated with `::new()` on every decision (`native/sr
 - 2025-12-15: HardBotStrategy (`9a1d37f`), SumTree + DRL Trainer with parallel simulation (`5698009`), then switch to sparse terminal rewards "for improved learning efficiency" (`3ef3afd`) — explains the stale dense-reward doc in `collector.rs`.
 - FastDQN was introduced to mirror the burn DuelingDQN layout for cheap in-simulation inference and weight sync (`6e2cc04`, `55c4378`; `native/src/fast_dqn.rs:3-13`).
 - Thibot added (`e445ed5`), later coordination/safety timeout (`cbdc7ac`); golden-score-by-lowest-hand (`d5df375`) and starting-player rotation (`4ee11f8`) were applied to the engine at the same time as the backend.
-- `rust-toolchain.toml` pins 1.92 so the commit hook and CI share one rustfmt/clippy (`native/rust-toolchain.toml:1`, commit `0773216`, squash-merged as `1e063d6`).
+- `rust-toolchain.toml` pins 1.92 so the commit hook and CI share one rustfmt/clippy (`native/rust-toolchain.toml:1`, commit `0773216`, squash-merged as `1e063d6`). Moved to 1.94.1 on 2026-12-10 with the backend, whose aws-* crates require it (chore/rust-1-94); no new lint fired.
 - **The Node backend is removed (2026-09-25, chore/remove-node-backend).** This page lost the JS simulation and training (`src/simulation/`, scripts/run-simulation.js, the JS hard_vince optimisers, the JS ML models in `data/`) and the ad-hoc `native/*.js` checks that required it. Its code can still be read at `232f168` (the last master commit holding `src/`, e.g. `git show 232f168:src/simulation/SimulationRunner.js`) and `0bfd407` (the last commit whose `docker-compose.yml` builds it, the former rollback target).
