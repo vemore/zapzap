@@ -67,12 +67,17 @@ tower = { version = "0.4", features = ["util"] }
 http-body-util = "0.1"
 
 [dependencies.aws-config]
-version = "1.5"
+version = "1.13"
 features = ["behavior-version-latest"]
 optional = true
 
+# Default features minus `rustls`: that one is the legacy client (hyper 0.14, rustls 0.21,
+# rustls-webpki 0.101, all with security advisories). `default-https-client` is the hyper 1,
+# rustls 0.23 client the SDK uses.
 [dependencies.aws-sdk-bedrockruntime]
-version = "1"
+version = "1.151"
+default-features = false
+features = ["default-https-client", "rt-tokio"]
 optional = true
 
 # The Converse API's `additionalModelRequestFields` (a gpt-oss model's reasoning effort)

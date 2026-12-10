@@ -2,7 +2,7 @@
 
 > Scope: the three code bases of the repository (zapzap-rust, frontend-flutter, native), how they talk to each other, the shared `data/` directory, SQLite location, SSE, docker-compose files.
 > Related: [[Deployment]] · [[Backend]] · [[Api]] · [[FrontendFlutter]] · [[NativeEngine]] · [[Bots]] · [[Testing]] · [[GameRules]]
-> Updated: 2026-09-29
+> Updated: 2026-12-10
 
 ## Facts
 
@@ -14,7 +14,7 @@
 | Flutter client | `frontend-flutter/` | Flutter 3.47.2 / Dart 3.13, Provider, go_router, `http`, gen-l10n (`frontend-flutter/pubspec.yaml`) | Android app and PWA; the PWA is served under `/app/` on the production domain, from its own image (`frontend-flutter/Dockerfile`) | **The only client** since the React one was removed (2026-09-29): the session with Google sign-in, the party list, create-party, the lobby, the game board and the end of a round and of a game, the history and the statistics, the admin screen with its users, parties and statistics tabs, the app-bar menu (history, statistics, rules, Admin, sign-out) and an offline example game (`/tutorial`). [[FrontendFlutter]], [[Deployment]] |
 | Native engine | `native/` | Rust `cdylib` via napi 2 (`native/Cargo.toml:8`, `native/Cargo.toml:12-13`), npm name `zapzap-native` (`native/package.json:2`) | Headless game simulation, DRL training, genetic optimisation; driven by the Node scripts `scripts/train-native.js` and `scripts/genetic-optimize-thibot.js` | Offline tooling only |
 
-- Both Rust crates pin toolchain 1.92 (`zapzap-rust/rust-toolchain.toml:4`, `native/rust-toolchain.toml:3`); the backend image builds on `rust:1.92-alpine` (`zapzap-rust/Dockerfile:7`).
+- Both Rust crates pin toolchain 1.94.1 (`zapzap-rust/rust-toolchain.toml:4`, `native/rust-toolchain.toml:3`); the backend image builds on `rust:1.94.1-alpine` (`zapzap-rust/Dockerfile:7`).
 - `native/` is **not** linked into the Rust backend: the backend implements game logic and bot strategies itself (`zapzap-rust/src/domain/`, `zapzap-rust/src/infrastructure/bot/`).
 - The root `package.json` holds only `playwright`, the headless browser fallback of [[ParallelDelivery]]; no code base runs from it.
 
